@@ -235,7 +235,7 @@ final class LogStore: @unchecked Sendable {
             // 直接写，不能走 record()：此刻 AppLog.store 仍在初始化中，
             // record() 会重入这个 lazy static，造成死锁。
             guard previousSessionOutcome == .terminatedUnexpectedly else { return }
-            let warning = "Previous session ended without a clean-exit marker — the process was terminated externally (crash, force quit, or the system reclaiming memory)"
+            let warning = "Previous session ended without a clean-exit marker — the process was terminated externally (crash, force quit, the system reclaiming memory, or macOS storage cleanup when the disk is nearly full)"
             osLogger(for: .lifecycle).log(level: LogLevel.warning.osLogType, "\(warning, privacy: .public)")
             appendRaw(LogFormatting.line(
                 timestamp: Date(), level: .warning, category: .lifecycle, message: warning

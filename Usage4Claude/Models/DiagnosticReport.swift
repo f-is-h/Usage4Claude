@@ -165,7 +165,7 @@ struct DiagnosticReport: Codable {
         case .clean:
             outcomeText = "✅ Clean exit"
         case .terminatedUnexpectedly:
-            outcomeText = "⚠️ Terminated externally — no clean-exit marker was written. The process was killed (crash, force quit, or the system reclaiming memory) rather than quitting on its own."
+            outcomeText = "⚠️ Terminated externally — no clean-exit marker was written. The process was killed (crash, force quit, the system reclaiming memory, or macOS storage cleanup when the disk is nearly full) rather than quitting on its own. If there is no crash report, check free disk space first."
         case .unknown:
             outcomeText = "No previous session on record (first launch, or the log has since rotated)"
         }

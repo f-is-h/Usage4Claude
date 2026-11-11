@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+- **External termination message names storage cleanup**: On macOS 26, when the disk is nearly full, CacheDelete purges app container caches and SIGKILLs menu bar apps to do it (termination code `0xBADDD15C`, `CacheDeleteAppContainerCaches` in the runningboardd log), which leaves no `.ips`. That was the actual cause behind #79, but the "terminated externally" verdict only listed crash, force quit or memory pressure, so everyone looked in the wrong place. The diagnostic report and the startup log line now list storage cleanup too, and the report suggests checking free disk space first when there is no crash report. The sandbox keeps the app from reading the system log, so it still cannot tell which cause applied (diagnosed by @olliiiver, #79)
+
 ### Fixed
 - **Launch at login showed a red "Not Found" on a fresh install**: Before the app has ever called `register()`, `SMAppService.mainApp.status` reports `.notFound`; it only becomes `.notRegistered` after a register/unregister round trip. The settings page rendered `.notFound` as an error (red cross, "Not Found"), so every new user saw what looked like a failure for the normal initial state, and it only turned into "Disabled" after toggling the setting on and off once. Both states now display as "Disabled". Genuine registration failures are unaffected: they surface when `register()` throws, through the existing error alert, and never depended on this label. The now-unused `launch.status.not_found` string is removed from all 7 languages
 
