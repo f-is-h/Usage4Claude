@@ -18,6 +18,9 @@ import XCTest
 ///   utilization=0 AND resets_at=nil (the API's "no data" sentinel).
 /// - resets_at strings are rounded to the nearest whole second so the UI
 ///   countdown doesn't jitter across `.645` / `.159` fractional boundaries.
+/// - resets_at parses both with and without fractional seconds, and with a
+///   `Z` or `+00:00` offset (the OAuth usage API dropped fractional seconds
+///   on 2026-12-17).
 final class UsageResponseTests: XCTestCase {
 
     // MARK: - Decode helper
@@ -257,6 +260,78 @@ final class UsageResponseTests: XCTestCase {
         }
         let interval = resetsAt.timeIntervalSinceReferenceDate
         XCTAssertEqual(interval, interval.rounded(), accuracy: 0.0001)
+    }
+
+    // MARK: - resets_at without fractional seconds
+
+    // 2026-12-17 起 OAuth 用量接口把 resets_at 改成不带小数秒、以 +00:00 结尾的写法。
+    // 解析器此前强制要求小数秒，这种写法全部解析成 nil，界面上只剩百分比、没有重置时间。
+    // 以下用例取自当天的真实响应。
+
+    private func utc(_ string: String) -> Date {
+        let formatter = ISO8601DateFormatter()
+        formatter.formatOptions = [.withInternetDateTime]
+        return formatter.date(from: string)!
+    }
+
+    func testResetTimeParsesWithoutFractionalSecondsAndOffset() throws {
+        let json = """
+        {
+            "five_hour": { "utilization": 7.0, "utilization_precise": 6.4, "resets_at": "2026-12-17T07:30:00+00:00", "locked_reason": null },
+            "seven_day": { "utilization": 27.0, "utilization_precise": 26.3, "resets_at": "2026-12-22T16:00:00+00:00", "locked_reason": null },
+            "seven_day_oauth_apps": null,
+            "seven_day_opus": null,
+            "seven_day_sonnet": null,
+            "seven_day_cowork": null
+        }
+        """
+        let usage = try decode(json).toUsageData()
+        XCTAssertEqual(usage.fiveHour?.resetsAt, utc("2026-12-17T07:30:00Z"))
+        XCTAssertEqual(usage.sevenDay?.resetsAt, utc("2026-12-22T16:00:00Z"))
+    }
+
+    func testResetTimeParsesWithoutFractionalSecondsZulu() throws {
+        let json = """
+        {
+            "five_hour": { "utilization": 50, "resets_at": "2026-05-01T15:00:00Z" },
+            "seven_day": null,
+            "seven_day_oauth_apps": null,
+            "seven_day_opus": null,
+            "seven_day_sonnet": null
+        }
+        """
+        let usage = try decode(json).toUsageData()
+        XCTAssertEqual(usage.fiveHour?.resetsAt, utc("2026-05-01T15:00:00Z"))
+    }
+
+    func testScopedLimitResetTimeParsesWithoutFractionalSeconds() throws {
+        let json = """
+        {
+            "five_hour": null,
+            "seven_day": null,
+            "limits": [
+                { "kind": "weekly_scoped", "percent": 12, "resets_at": "2026-12-22T16:00:00+00:00",
+                  "scope": { "model": { "id": "fable", "display_name": "Fable" } } }
+            ]
+        }
+        """
+        let usage = try decode(json).toUsageData()
+        XCTAssertEqual(usage.weeklyModels.first?.limit.resetsAt, utc("2026-12-22T16:00:00Z"))
+    }
+
+    func testResetTimeUnparseableOrEmptyStringYieldsNil() throws {
+        // 解析不了的字符串只丢掉重置时间，不影响百分比，也不让整包解码失败
+        for value in ["\"\"", "\"not a date\""] {
+            let json = """
+            {
+                "five_hour": { "utilization": 30, "resets_at": \(value) },
+                "seven_day": null
+            }
+            """
+            let usage = try decode(json).toUsageData()
+            XCTAssertEqual(usage.fiveHour?.percentage, 30)
+            XCTAssertNil(usage.fiveHour?.resetsAt)
+        }
     }
 
     // MARK: - Extra Usage is always nil from this transform

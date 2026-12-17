@@ -176,7 +176,7 @@ nonisolated struct UsageResponse: Codable, Sendable {
         let scopedModels: [(name: String, limit: UsageData.LimitData)] = (limits ?? []).compactMap { entry in
             guard let name = entry.scope?.model?.display_name, !name.isEmpty,
                   let percent = entry.percent else { return nil }
-            let limit = UsageData.LimitData(percentage: percent, resetsAt: parseResetDate(entry.resets_at))
+            let limit = UsageData.LimitData(percentage: percent, resetsAt: Self.parseResetDate(entry.resets_at))
             return (name, limit)
         }
 
@@ -203,41 +203,39 @@ nonisolated struct UsageResponse: Codable, Sendable {
         )
     }
 
-    /// 解析 ISO 8601 重置时间字符串为 Date（四舍五入到秒）。
-    /// 与 parseLimitData 内的时间解析逻辑保持一致，供 limits 数组条目复用。
-    private func parseResetDate(_ resetString: String?) -> Date? {
-        guard let resetString = resetString else { return nil }
+    /// 解析 ISO 8601 重置时间字符串为 Date（四舍五入到秒），供各限额窗口与 limits 数组条目共用。
+    ///
+    /// 兼容两种实测出现过的格式：带小数秒的 "2026-05-01T15:00:00.645Z"，
+    /// 与不带小数秒的 "2026-12-17T07:30:00+00:00"（2026-12-17 起 OAuth 用量接口改用后者）。
+    /// 带 `.withFractionalSeconds` 的 formatter 遇到不带小数秒的字符串会直接返回 nil，
+    /// 只认一种格式会让重置时间静默消失、界面只剩百分比，所以两种都要试。
+    ///
+    /// 四舍五入到最接近的秒，避免倒计时在小数秒边界抖动：
+    /// 05:59:59.645 → 06:00:00，06:00:00.159 → 06:00:00。
+    static func parseResetDate(_ resetString: String?) -> Date? {
+        guard let resetString, !resetString.isEmpty else { return nil }
+        guard let date = iso8601WithFractional.date(from: resetString)
+                ?? iso8601Plain.date(from: resetString) else { return nil }
+        return Date(timeIntervalSinceReferenceDate: round(date.timeIntervalSinceReferenceDate))
+    }
+
+    private static let iso8601WithFractional: ISO8601DateFormatter = {
         let formatter = ISO8601DateFormatter()
         formatter.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
-        guard let date = formatter.date(from: resetString) else { return nil }
-        let rounded = round(date.timeIntervalSinceReferenceDate)
-        return Date(timeIntervalSinceReferenceDate: rounded)
-    }
+        return formatter
+    }()
+
+    private static let iso8601Plain: ISO8601DateFormatter = {
+        let formatter = ISO8601DateFormatter()
+        formatter.formatOptions = [.withInternetDateTime]
+        return formatter
+    }()
 
     /// 解析单个限制的数据（5小时或7天）
     /// - Parameter limit: LimitUsage 结构
     /// - Returns: 包含百分比和重置时间的元组
     private func parseLimitData(_ limit: LimitUsage) -> (percentage: Double, resetsAt: Date?) {
-        let resetsAt: Date?
-        if let resetString = limit.resets_at {
-            let formatter = ISO8601DateFormatter()
-            formatter.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
-
-            if let date = formatter.date(from: resetString) {
-                // 对时间进行四舍五入到最接近的秒
-                // 例如：05:59:59.645 → 06:00:00
-                //       06:00:00.159 → 06:00:00
-                let interval = date.timeIntervalSinceReferenceDate
-                let roundedInterval = round(interval)
-                resetsAt = Date(timeIntervalSinceReferenceDate: roundedInterval)
-            } else {
-                resetsAt = nil
-            }
-        } else {
-            resetsAt = nil
-        }
-
-        return (percentage: Double(limit.utilization), resetsAt: resetsAt)
+        (percentage: Double(limit.utilization), resetsAt: Self.parseResetDate(limit.resets_at))
     }
 }
 
