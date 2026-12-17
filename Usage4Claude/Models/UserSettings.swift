@@ -560,6 +560,22 @@ class UserSettings: ObservableObject {
         }
     }
 
+    /// 是否在主界面的圆环上显示节奏标记（按时间匀速使用、此刻应该用到的位置）
+    @Published var showRingPaceMarker: Bool {
+        didSet {
+            defaults.set(showRingPaceMarker, forKey: "showRingPaceMarker")
+            NotificationCenter.default.post(name: .settingsChanged, object: nil)
+        }
+    }
+
+    /// 圆环节奏标记的一次性介绍是否已经看过
+    /// - Note: 和 `isFirstLaunch` 一样属于「只发生一次」的记录而非偏好，不随 `resetToDefaults` 清零
+    @Published var hasSeenRingPaceMarkerHint: Bool {
+        didSet {
+            defaults.set(hasSeenRingPaceMarkerHint, forKey: "hasSeenRingPaceMarkerHint")
+        }
+    }
+
     /// 自定义显示是否仅应用于菜单栏（开启时 Popover 走智能显示）
     @Published var customDisplayMenuBarOnly: Bool {
         didSet {
@@ -1036,6 +1052,10 @@ class UserSettings: ObservableObject {
         // 线性图仅工作日，默认关闭（按自然时间计算）
         self.paceGraphWeekdaysOnly = defaults.bool(forKey: "linearGraphWeekdaysOnly")
 
+        // 圆环上的节奏标记，默认开启（老用户升级后没有这个键，同样是开启）
+        self.showRingPaceMarker = defaults.object(forKey: "showRingPaceMarker") as? Bool ?? true
+        self.hasSeenRingPaceMarkerHint = defaults.bool(forKey: "hasSeenRingPaceMarkerHint")
+
         // 加载"自定义显示仅应用于菜单栏"开关，默认关闭（保持向后兼容）
         self.customDisplayMenuBarOnly = defaults.bool(forKey: "customDisplayMenuBarOnly")
 
@@ -1176,6 +1196,7 @@ class UserSettings: ObservableObject {
         notificationThresholds = .default
         graphDisplayType = .ring
         paceGraphWeekdaysOnly = false
+        showRingPaceMarker = true
         showCodexResetAnnouncement = true
 
         // 重置智能模式状态

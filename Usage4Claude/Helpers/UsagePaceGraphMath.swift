@@ -62,6 +62,26 @@ enum UsagePaceGraphMath {
         return min(1, max(0, elapsed / total))
     }
 
+    /// 匀速使用的话此刻应该用到的比例：窗口已过去的比例，周限制可选只计工作日
+    ///
+    /// 节奏图上数据点的横坐标和圆环上的节奏标记共用这一个口径。
+    /// - Note: 5小时窗口短于一天，剔除周末只会让周五晚上跨到周六的窗口停住不动，没有意义，
+    ///   所以 `weekdaysOnly` 只对长于 5 小时的窗口生效
+    static func expectedPaceRatio(
+        resetsAt: Date?,
+        windowSeconds: TimeInterval,
+        weekdaysOnly: Bool,
+        calendar: Calendar = .current,
+        now: Date = Date()
+    ) -> Double {
+        if weekdaysOnly && windowSeconds > fiveHourWindow {
+            return weekdayElapsedRatio(
+                resetsAt: resetsAt, windowSeconds: windowSeconds, calendar: calendar, now: now
+            )
+        }
+        return elapsedRatio(resetsAt: resetsAt, windowSeconds: windowSeconds, now: now)
+    }
+
     /// 区间内落在非周末日的秒数
     /// - Note: 按自然日逐日切分，夏令时切换日的 23 / 25 小时也能正确累计
     static func weekdaySeconds(from start: Date, to end: Date, calendar: Calendar) -> TimeInterval {

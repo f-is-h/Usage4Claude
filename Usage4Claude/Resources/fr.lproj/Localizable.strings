@@ -18,6 +18,8 @@
 "menu.quit" = "Quitter Usage4Claude";
 "menu.account" = "Compte";
 "menu.account_prefix" = "Compte :";
+"menu.switch_to_pace_view" = "Passer à la vue Rythme";
+"menu.switch_to_ring_view" = "Passer à la vue Anneau";
 
 // MARK: - Usage Detail View
 "usage.title" = "Usage Claude";
@@ -30,6 +32,8 @@
 "usage.go_to_settings" = "Aller aux réglages";
 "usage.reset_time" = "Heure de réinitialisation";
 "usage.used" = "Utilisé";
+"usage.ring_pace_hint" = "Le point sur chaque anneau indique où vous devriez en être si vous répartissiez votre utilisation de façon régulière. Si la progression dépasse le point, vous consommez plus vite. Vous pouvez le masquer dans les Réglages, et passer à la vue Rythme depuis le menu ⋯.";
+"usage.ring_pace_hint_pace_view" = "Passez de la vue Anneau à la vue Rythme depuis le menu ⋯.";
 "usage.five_hour_limit" = "Limite 5 heures";
 "usage.seven_day_limit" = "Limite 7 jours";
 "usage.five_hour_limit_short" = "5h";
@@ -447,6 +451,8 @@
 "graph_style.linear_description" = "Compare chaque limite à un rythme d’utilisation régulier";
 "graph_style.weekdays_only" = "Jours ouvrés uniquement";
 "graph_style.weekdays_only_description" = "Les limites hebdomadaires suivent uniquement le temps en semaine ; le samedi et le dimanche sont ignorés";
+"graph_style.ring_pace_marker" = "Afficher le repère de rythme sur les anneaux";
+"graph_style.ring_pace_marker_description" = "Un point sur chaque anneau indique où vous devriez en être avec une utilisation régulière";
 
 /* Codex OAuth Login (system browser) */
 "weblogin.codex_oauth_preparing" = "Préparation de la connexion…";

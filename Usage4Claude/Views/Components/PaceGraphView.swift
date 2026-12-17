@@ -186,18 +186,18 @@ struct PaceGraphView: View {
     // MARK: - Helper Methods
 
     private func elapsedRatio(for point: Point) -> Double {
-        let windowSeconds = Self.windowSeconds(for: point.type)
-        // 5小时窗口短于一天，剔除周末只会让周五晚上跨到周六的窗口停住不动，没有意义
-        if weekdaysOnly && windowSeconds > UsagePaceGraphMath.fiveHourWindow {
-            return UsagePaceGraphMath.weekdayElapsedRatio(resetsAt: point.resetsAt, windowSeconds: windowSeconds)
-        }
-        return UsagePaceGraphMath.elapsedRatio(resetsAt: point.resetsAt, windowSeconds: windowSeconds)
+        UsagePaceGraphMath.expectedPaceRatio(
+            resetsAt: point.resetsAt,
+            windowSeconds: Self.windowSeconds(for: point.type),
+            weekdaysOnly: weekdaysOnly
+        )
     }
 
     /// 限制类型对应的窗口时长
     /// - Note: Codex 窗口在解析时已按实际时长归类（见 `CodexUsageResponse.toCodexUsageData`），
-    ///   codexPrimary 必为5小时窗口，codexSecondary 必为7天窗口
-    private static func windowSeconds(for type: LimitType) -> TimeInterval {
+    ///   codexPrimary 必为5小时窗口，codexSecondary 必为7天窗口。
+    ///   非 private：圆环上的节奏标记要用同一份窗口时长
+    static func windowSeconds(for type: LimitType) -> TimeInterval {
         switch type {
         case .fiveHour, .codexPrimary:
             return UsagePaceGraphMath.fiveHourWindow

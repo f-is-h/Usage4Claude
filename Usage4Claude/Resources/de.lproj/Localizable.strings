@@ -17,6 +17,8 @@
 "menu.quit" = "Usage4Claude beenden";
 "menu.account" = "Account";
 "menu.account_prefix" = "Account:";
+"menu.switch_to_pace_view" = "Zur Tempoansicht wechseln";
+"menu.switch_to_ring_view" = "Zur Ringansicht wechseln";
 
 // MARK: - Usage Detail View
 "usage.title" = "Claude Usage";
@@ -29,6 +31,8 @@
 "usage.go_to_settings" = "Gehe zu den Einstellungen";
 "usage.reset_time" = "Reset-Zeit";
 "usage.used" = "Verwendet";
+"usage.ring_pace_hint" = "Der Punkt auf jedem Ring zeigt, wo der Verbrauch jetzt stehen sollte, wenn er gleichmäßig verteilt wäre. Reicht der Fortschritt über den Punkt hinaus, wird schneller verbraucht. Der Punkt lässt sich in den Einstellungen ausblenden, und über das Menü ⋯ geht es zur Tempoansicht.";
+"usage.ring_pace_hint_pace_view" = "Über das Menü ⋯ lässt sich zwischen Ring- und Tempoansicht wechseln.";
 "usage.five_hour_limit" = "5-Stunden-Limit";
 "usage.seven_day_limit" = "7-Tage-Limit";
 "usage.five_hour_limit_short" = "5h";
@@ -446,6 +450,8 @@
 "graph_style.linear_description" = "Zeigt jedes Limit im Vergleich zu gleichmäßigem Verbrauch";
 "graph_style.weekdays_only" = "Nur Wochentage";
 "graph_style.weekdays_only_description" = "Wöchentliche Limits werden nur an der Zeit von Montag bis Freitag gemessen; Samstag und Sonntag werden übersprungen";
+"graph_style.ring_pace_marker" = "Tempomarkierung auf den Ringen anzeigen";
+"graph_style.ring_pace_marker_description" = "Ein Punkt auf jedem Ring zeigt, wo der Verbrauch bei gleichmäßiger Verteilung jetzt stehen sollte";
 
 /* Codex OAuth Login (system browser) */
 "weblogin.codex_oauth_preparing" = "Anmeldung wird vorbereitet…";

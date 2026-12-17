@@ -18,6 +18,8 @@
 "menu.quit" = "Quit Usage4Claude";
 "menu.account" = "Account";
 "menu.account_prefix" = "Account:";
+"menu.switch_to_pace_view" = "Switch to Pace View";
+"menu.switch_to_ring_view" = "Switch to Ring View";
 
 // MARK: - Usage Detail View
 "usage.title" = "Claude Usage";
@@ -30,6 +32,8 @@
 "usage.go_to_settings" = "Go to Settings";
 "usage.reset_time" = "Reset Time";
 "usage.used" = "Used";
+"usage.ring_pace_hint" = "The dot on each ring shows where you'd be if you spread your usage evenly. Past the dot means you're using it faster. You can hide it in Settings, and switch to Pace view in the ⋯ menu.";
+"usage.ring_pace_hint_pace_view" = "Switch between Ring and Pace views in the ⋯ menu.";
 "usage.five_hour_limit" = "5-Hour Limit";
 "usage.seven_day_limit" = "7-Day Limit";
 "usage.five_hour_limit_short" = "5h";
@@ -447,6 +451,8 @@
 "graph_style.linear_description" = "Plots each limit against an even usage pace";
 "graph_style.weekdays_only" = "Weekdays only";
 "graph_style.weekdays_only_description" = "Weekly limits pace against weekday time only; Saturday and Sunday are skipped";
+"graph_style.ring_pace_marker" = "Show pace markers on the rings";
+"graph_style.ring_pace_marker_description" = "A dot on each ring shows where you'd be if you spread your usage evenly";
 
 /* Codex OAuth Login (system browser) */
 "weblogin.codex_oauth_preparing" = "Preparing sign-in…";

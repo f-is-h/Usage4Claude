@@ -18,6 +18,8 @@
 "menu.quit" = "結束 Usage4Claude";
 "menu.account" = "帳戶";
 "menu.account_prefix" = "帳戶:";
+"menu.switch_to_pace_view" = "切換到節奏檢視";
+"menu.switch_to_ring_view" = "切換到圓環檢視";
 
 // MARK: - Usage Detail View
 "usage.title" = "Claude 使用狀況";
@@ -30,6 +32,8 @@
 "usage.go_to_settings" = "前往設定認證資訊";
 "usage.reset_time" = "重設時間";
 "usage.used" = "已使用";
+"usage.ring_pace_hint" = "圓環上的小圓點是平均分配用量時現在該用到的位置，進度超過圓點就表示用得太快了，不需要可以在設定裡關閉。在 ⋯ 選單裡可以切換到節奏檢視。";
+"usage.ring_pace_hint_pace_view" = "在 ⋯ 選單裡可以切換圓環檢視和節奏檢視。";
 "usage.five_hour_limit" = "5小時限制";
 "usage.seven_day_limit" = "7天限制";
 "usage.five_hour_limit_short" = "5h";
@@ -447,6 +451,8 @@
 "graph_style.linear_description" = "將各項限制與勻速使用節奏對比顯示";
 "graph_style.weekdays_only" = "僅工作日";
 "graph_style.weekdays_only_description" = "每週限制只按工作日時間計算節奏，略過週六和週日";
+"graph_style.ring_pace_marker" = "在圓環上顯示節奏標記";
+"graph_style.ring_pace_marker_description" = "圓環上的小圓點標出平均分配用量時現在該用到的位置";
 
 /* Codex OAuth Login (system browser) */
 "weblogin.codex_oauth_preparing" = "正在準備登入…";

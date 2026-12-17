@@ -159,7 +159,17 @@ class MenuBarManager: ObservableObject {
 
     /// 显示右键菜单
     private func showMenu() {
-        let menu = ui.createStandardMenu(hasUpdate: hasAvailableUpdate, shouldShowBadge: shouldShowUpdateBadge, target: self)
+        // 右键菜单里有视图切换项，打开它就算看过节奏标记的介绍；这一次打开时该项仍带小红点
+        let isRingPaceHintUnseen = !UserSettings.shared.hasSeenRingPaceMarkerHint
+        if isRingPaceHintUnseen {
+            UserSettings.shared.hasSeenRingPaceMarkerHint = true
+        }
+        let menu = ui.createStandardMenu(
+            hasUpdate: hasAvailableUpdate,
+            shouldShowBadge: shouldShowUpdateBadge,
+            highlightsGraphTypeSwitch: isRingPaceHintUnseen,
+            target: self
+        )
         ui.statusItem.menu = menu
         ui.statusItem.button?.performClick(nil)
         ui.statusItem.menu = nil
@@ -465,6 +475,12 @@ class MenuBarManager: ObservableObject {
     
     @objc func openSettings() {
         openSettingsWindow(tab: .display)
+    }
+
+    /// 右键菜单里的圆环 / 节奏视图切换；主界面开着时由它对 `$graphDisplayType` 的监听跟着重绘
+    @objc func toggleGraphDisplayType() {
+        let settings = UserSettings.shared
+        settings.graphDisplayType = settings.graphDisplayType == .ring ? .pace : .ring
     }
 
     @objc func openAccounts() {

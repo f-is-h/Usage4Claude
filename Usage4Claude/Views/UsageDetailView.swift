@@ -7,6 +7,7 @@
 //
 
 import SwiftUI
+import Combine
 
 /// 用量详情视图
 /// 显示 Claude 的当前使用情况，包括百分比进度条、倒计时和重置时间
@@ -88,6 +89,23 @@ struct UsageDetailView: View {
     // 若改成观察 UserSettings，它任何一个 @Published 变动都会重建整个 popover，
     // 正是本文件其它地方（如 TimelineView 那处注释）刻意避开的开销。
     @State private var showRemainingMode = UserSettings.shared.showRemainingMode
+    // 图表样式（圆环 / 节奏）的本地镜像，道理同上：三点菜单里切换视图要立刻重绘，
+    // 又不想为此观察整个 UserSettings。真值在 UserSettings.graphDisplayType
+    @State private var graphDisplayType = UserSettings.shared.graphDisplayType
+    // 圆环节奏标记的一次性介绍：主界面底部的通知条 + 三点菜单按钮上的红点。
+    // 它不自动消失，关掉主界面再打开也还在；只有用户点了关闭、打开过三点菜单或右键菜单、
+    // 切换过视图，才记为已看过。真值在 UserSettings.hasSeenRingPaceMarkerHint，这里是本地镜像
+    @State private var showsRingPaceHint = UsageDetailView.shouldShowRingPaceHint(
+        hasSeen: UserSettings.shared.hasSeenRingPaceMarkerHint
+    )
+    // 三点菜单里视图切换项上的小红点。打开菜单那一刻介绍就记为已看过了，
+    // 所以它要比 showsRingPaceHint 多活一会儿：留到这次菜单关上为止
+    @State private var badgesGraphTypeSwitch = UsageDetailView.shouldShowRingPaceHint(
+        hasSeen: UserSettings.shared.hasSeenRingPaceMarkerHint
+    )
+    // 主界面此刻是否开着。菜单跟踪通知是全应用范围的（设置窗口里的下拉框也会发），
+    // 只有主界面开着时打开的菜单才算「看过」
+    @State private var isOnScreen = false
     
     // MARK: - Body
 
@@ -201,6 +219,33 @@ struct UsageDetailView: View {
         return dynamicHeight
     }
 
+    /// Claude 双圆环上节奏标记的布局
+    private func claudeRingPaceLayout(data: UsageData, primary: UsageData.LimitData) -> RingPaceMarkerLayout {
+        let settings = UserSettings.shared
+        let types = activeDisplayTypes
+        let showsFiveHour = types.contains(.fiveHour)
+        // 与画外环的条件保持一致：7 天数据缺失时，自定义模式仍会画一个 0% 的占位环
+        let hasOuterRing = showsFiveHour && types.contains(.sevenDay)
+            && (data.sevenDay != nil || settings.shouldShowCustomPlaceholderInPopover)
+
+        func fraction(_ type: LimitType, resetsAt: Date?) -> Double? {
+            RingPaceMarkerGeometry.markerFraction(
+                isEnabled: settings.showRingPaceMarker,
+                isRefreshing: isClaudeRefreshing,
+                resetsAt: resetsAt,
+                windowSeconds: PaceGraphView.windowSeconds(for: type),
+                weekdaysOnly: settings.paceGraphWeekdaysOnly
+            )
+        }
+
+        return RingPaceMarkerLayout(
+            // 粗环画的是 5 小时限制；没选 5 小时时由 7 天限制顶上
+            primaryFraction: fraction(showsFiveHour ? .fiveHour : .sevenDay, resetsAt: primary.resetsAt),
+            outerFraction: hasOuterRing ? fraction(.sevenDay, resetsAt: data.sevenDay?.resetsAt) : nil,
+            hasOuterRing: hasOuterRing
+        )
+    }
+
     /// 标题旁小叹号要说明的错误；nil 表示不显示
     /// 有缓存数据时的瞬时错误（限流/网络）不清空界面，只提示；认证类错误和无数据时走全屏错误页
     private func staleDataWarning(for provider: ProviderType) -> String? {
@@ -264,7 +309,7 @@ struct UsageDetailView: View {
             VStack(spacing: 15) {
                 // 根据用户设置选择圆环图或节奏图
                 Group {
-                    switch UserSettings.shared.graphDisplayType {
+                    switch graphDisplayType {
                     case .ring:
                         // 圆形进度条
                         ZStack {
@@ -276,10 +321,12 @@ struct UsageDetailView: View {
                                     usedPercentage: primary.percentage,
                                     showRemainingMode: showRemainingMode
                                 )
+                                let paceLayout = claudeRingPaceLayout(data: data, primary: primary)
 
                                 Circle()
                                     .stroke(Color.gray.opacity(0.2), lineWidth: 10)
                                     .frame(width: 100, height: 100)
+                                    .ringPaceHoles(paceLayout, on: .primary)
 
                                 if isClaudeRefreshing {
                                     loadingAnimation()
@@ -295,6 +342,7 @@ struct UsageDetailView: View {
                                             UsageRingDisplay.toggleAnimation,
                                             value: primaryRingRange
                                         )
+                                        .ringPaceHoles(paceLayout, on: .primary)
                                 }
 
                                 if activeDisplayTypes.contains(.fiveHour) &&
@@ -310,6 +358,7 @@ struct UsageDetailView: View {
                                         Circle()
                                             .stroke(Color.gray.opacity(0.15), lineWidth: 3)
                                             .frame(width: 114, height: 114)
+                                            .ringPaceHoles(paceLayout, on: .outer)
 
                                         if isClaudeRefreshing {
                                             outerLoadingAnimation()
@@ -325,6 +374,7 @@ struct UsageDetailView: View {
                                                     UsageRingDisplay.toggleAnimation,
                                                     value: outerRingRange
                                                 )
+                                                .ringPaceHoles(paceLayout, on: .outer)
                                         }
                                     }
                                 }
@@ -332,6 +382,12 @@ struct UsageDetailView: View {
                                 DetailUsageRingCenterText(
                                     usedPercentage: primary.percentage,
                                     showRemainingMode: showRemainingMode
+                                )
+
+                                RingPaceMarkerLayer(
+                                    layout: paceLayout,
+                                    primaryColor: primaryRingColor,
+                                    outerColor: colorForSevenDay(data.sevenDay?.percentage ?? 0)
                                 )
                             }
                         }
@@ -354,7 +410,7 @@ struct UsageDetailView: View {
                 }
                 .onLongPressGesture(minimumDuration: 3.0) {
                     // 长按圆环切换动画类型（仅圆环图有效）
-                    guard UserSettings.shared.graphDisplayType == .ring else { return }
+                    guard graphDisplayType == .ring else { return }
                     let allTypes = LoadingAnimationType.allCases
                     let currentIndex = allTypes.firstIndex(of: claudeAnimationType) ?? 0
                     let nextIndex = (currentIndex + 1) % allTypes.count
@@ -561,6 +617,20 @@ struct UsageDetailView: View {
                     Divider()
                 }
 
+                // 圆环 / 节奏视图切换：与设置里的「图表样式」是同一个开关
+                Button(action: toggleGraphDisplayType) {
+                    let title = graphDisplayType == .ring ? L.Menu.switchToPaceView : L.Menu.switchToRingView
+                    let iconName = graphDisplayType == .ring ? "chart.line.uptrend.xyaxis" : "circle.circle"
+                    // 介绍还没看过时标题后带彩虹色「NEW」，指明按钮上的红点说的是这一项。
+                    // 菜单里自绘的图标显示不出来，所以和「检查更新」一样用彩色文字
+                    if badgesGraphTypeSwitch {
+                        Label { Text(Self.badgedMenuTitle(title)) } icon: { Image(systemName: iconName) }
+                    } else {
+                        Label(title, systemImage: iconName)
+                    }
+                }
+                Divider()
+
                 Button(action: { onMenuAction?(.settings) }) {
                     Label(L.Menu.settings, systemImage: "gearshape")
                 }
@@ -619,10 +689,52 @@ struct UsageDetailView: View {
             .focusable(false)
             }
 
-            if shouldShowUpdateBadge {
+            // 更新徽章和节奏标记介绍共用这一个红点
+            if shouldShowUpdateBadge || showsRingPaceHint {
                 Circle().fill(Color.red).frame(width: 6, height: 6).offset(x: 5, y: -5)
             }
         }
+    }
+
+    /// 节奏标记的一次性介绍条，贴在主界面底部
+    /// - Note: 样式沿用加载动画提示那一条（12pt、彩虹图标），但文案要换行，还带一个关闭按钮，
+    ///   所以主界面按它的高度加高，而不是像单行提示那样把内容上移 18pt 腾位置。
+    ///   文字定宽、高度按内容撑开，弹窗尺寸由 preferredContentSize 跟着布局结果走
+    private var ringPaceHintBar: some View {
+        HStack(alignment: .top, spacing: RingPaceHintBarLayout.spacing) {
+            Image(systemName: "lightbulb.fill")
+                .font(.system(size: RingPaceHintBarLayout.fontSize, weight: .medium))
+                .foregroundStyle(
+                    LinearGradient(
+                        colors: [.red, .orange, .yellow, .green, .blue, .purple],
+                        startPoint: .top,
+                        endPoint: .bottom
+                    )
+                )
+                .frame(width: RingPaceHintBarLayout.iconWidth, height: RingPaceHintBarLayout.lineHeight)
+
+            // 节奏视图里没有圆环标记可介绍，只说在哪里切换视图
+            Text(graphDisplayType == .ring ? L.Usage.ringPaceHint : L.Usage.ringPaceHintPaceView)
+                .font(.system(size: RingPaceHintBarLayout.fontSize))
+                .foregroundColor(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(width: RingPaceHintBarLayout.textWidth(contentWidth: contentWidth), alignment: .leading)
+
+            Button(action: {
+                badgesGraphTypeSwitch = false
+                markRingPaceHintSeen()
+            }) {
+                Image(systemName: "xmark")
+                    .font(.system(size: 9, weight: .bold))
+                    .foregroundColor(.secondary)
+                    .frame(width: RingPaceHintBarLayout.closeWidth, height: RingPaceHintBarLayout.lineHeight)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .focusable(false)
+        }
+        .frame(width: contentWidth)
+        .padding(.bottom, RingPaceHintBarLayout.bottomPadding)
     }
 
     @ViewBuilder
@@ -699,19 +811,24 @@ struct UsageDetailView: View {
         }
     }
 
+    private func codexColumn(_ codex: CodexUsageData) -> CodexColumnView {
+        CodexColumnView(
+            codexUsageData: codex,
+            showRemainingMode: $showRemainingMode,
+            refreshState: refreshState,
+            animationType: $codexAnimationType,
+            rotationAngle: $rotationAngle,
+            onRefresh: { onMenuAction?(.refreshCodex) },
+            onAnimationHint: { showAnimationHint($0, provider: .codex) },
+            onToggleRemainingMode: toggleRemainingMode,
+            graphDisplayType: graphDisplayType
+        )
+    }
+
     @ViewBuilder
     private func codexOnlyMainContent(codex: CodexUsageData?) -> some View {
         if let codex {
-            CodexColumnView(
-                codexUsageData: codex,
-                showRemainingMode: $showRemainingMode,
-                refreshState: refreshState,
-                animationType: $codexAnimationType,
-                rotationAngle: $rotationAngle,
-                onRefresh: { onMenuAction?(.refreshCodex) },
-                onAnimationHint: { showAnimationHint($0, provider: .codex) },
-                onToggleRemainingMode: toggleRemainingMode
-            )
+            codexColumn(codex)
         } else if let error = codexErrorMessage {
             VStack(spacing: 12) {
                 Image(systemName: codexNeedsRelogin ? "lock.open.trianglebadge.exclamationmark.fill" : "exclamationmark.triangle.fill")
@@ -877,16 +994,22 @@ struct UsageDetailView: View {
     }
 
     var body: some View {
-        Group {
-            if isMultiProviderActive {
-                multiProviderBody(codex: codexUsageData)
-            } else if isCodexOnlyActive {
-                codexOnlyBody(codex: codexUsageData)
-            } else {
-                singleProviderBody
+        VStack(spacing: 0) {
+            Group {
+                if isMultiProviderActive {
+                    multiProviderBody(codex: codexUsageData)
+                } else if isCodexOnlyActive {
+                    codexOnlyBody(codex: codexUsageData)
+                } else {
+                    singleProviderBody
+                }
+            }
+            .frame(width: contentWidth, height: contentHeight)
+
+            if showsRingPaceHint {
+                ringPaceHintBar
             }
         }
-        .frame(width: contentWidth, height: contentHeight)
         .animation(.easeInOut(duration: 0.25), value: isMultiProviderActive)
         .animation(.easeInOut(duration: 0.25), value: isCodexOnlyActive)
         .animation(.easeInOut(duration: 0.25), value: showAnimationTypeHint)
@@ -897,7 +1020,9 @@ struct UsageDetailView: View {
             withTransaction(transaction) {
                 // 关闭期间菜单栏侧若有改动，重新打开时对齐回来
                 showRemainingMode = UserSettings.shared.showRemainingMode
+                graphDisplayType = UserSettings.shared.graphDisplayType
             }
+            isOnScreen = true
             // 如果打开时已经在刷新，启动旋转动画
             if refreshState.isRefreshing {
                 startRotationAnimation()
@@ -948,6 +1073,28 @@ struct UsageDetailView: View {
             animationTypeHintDismissWorkItem?.cancel()
             animationTypeHintProvider = nil
             staleDataDetailProvider = nil
+            // 关掉主界面不算看过节奏标记的介绍，下次打开它还在
+            isOnScreen = false
+            if !showsRingPaceHint { badgesGraphTypeSwitch = false }
+        }
+        // 「已看过」可能在主界面之外被改动：右键菜单、调试设置里的重置按钮
+        .onReceive(UserSettings.shared.$hasSeenRingPaceMarkerHint) { hasSeen in
+            let shouldShow = UsageDetailView.shouldShowRingPaceHint(hasSeen: hasSeen)
+            if shouldShow != showsRingPaceHint { showsRingPaceHint = shouldShow }
+            // 主界面关着时在别处看过了（右键菜单），菜单项上的红点不必留到下次
+            if shouldShow || !isOnScreen { badgesGraphTypeSwitch = shouldShow }
+        }
+        // 右键菜单里也能切换视图
+        .onReceive(UserSettings.shared.$graphDisplayType) { type in
+            if type != graphDisplayType { graphDisplayType = type }
+        }
+        // SwiftUI 的 Menu 没有「被打开」的回调，借 AppKit 的菜单跟踪通知来知道三点菜单被打开了
+        .onReceive(NotificationCenter.default.publisher(for: NSMenu.didBeginTrackingNotification)) { _ in
+            if isOnScreen { markRingPaceHintSeen() }
+        }
+        .onReceive(NotificationCenter.default.publisher(for: NSMenu.didEndTrackingNotification)) { _ in
+            // 菜单关上后，视图切换项上的小红点随介绍一起结束
+            if isOnScreen, !showsRingPaceHint { badgesGraphTypeSwitch = false }
         }
         #if DEBUG
         .background(
@@ -986,6 +1133,40 @@ struct UsageDetailView: View {
     /// 点小叹号：弹出或收起说明；点弹窗外任意处由系统自动收起
     private func toggleStaleDataDetail(for provider: ProviderType) {
         staleDataDetailProvider = staleDataDetailProvider == provider ? nil : provider
+    }
+
+    // MARK: - Ring Pace Hint
+
+    /// 菜单项标题后接逐字彩虹色的「NEW」（各语言统一用英文）
+    private static func badgedMenuTitle(_ title: String) -> AttributedString {
+        let colors: [Color] = [.red, .orange, .green, .blue, .purple]
+        var attributed = AttributedString(title + "   ")
+        for (index, character) in "NEW".enumerated() {
+            var letter = AttributedString(String(character))
+            letter.foregroundColor = colors[index % colors.count]
+            attributed.append(letter)
+        }
+        return attributed
+    }
+
+    /// 渲染文档配图时不带介绍条
+    private static func shouldShowRingPaceHint(hasSeen: Bool) -> Bool {
+        !hasSeen && !DocsRenderMode.isActive
+    }
+
+    /// 记为已看过。通知条和红点由上面对 `$hasSeenRingPaceMarkerHint` 的监听收起
+    private func markRingPaceHintSeen() {
+        guard !UserSettings.shared.hasSeenRingPaceMarkerHint else { return }
+        UserSettings.shared.hasSeenRingPaceMarkerHint = true
+    }
+
+    /// 三点菜单里的视图切换
+    private func toggleGraphDisplayType() {
+        let next: GraphDisplayType = graphDisplayType == .ring ? .pace : .ring
+        graphDisplayType = next
+        UserSettings.shared.graphDisplayType = next
+        // 用户已经自己找到并用过这个入口，不必再介绍
+        markRingPaceHintSeen()
     }
 
     private func toggleRemainingMode() {
@@ -1037,4 +1218,22 @@ struct UsageDetailView_Previews: PreviewProvider {
             shouldShowUpdateBadge: $shouldShowBadge
         )
     }
+}
+
+// MARK: - Ring Pace Hint Bar Layout
+
+/// 节奏标记介绍条的排版常量
+private enum RingPaceHintBarLayout {
+    static let fontSize: CGFloat = 12
+    static let lineHeight: CGFloat = 15
+    static let spacing: CGFloat = 6
+    static let iconWidth: CGFloat = 14
+    static let closeWidth: CGFloat = 16
+    static let horizontalPadding: CGFloat = 12
+    static let bottomPadding: CGFloat = 12
+
+    static func textWidth(contentWidth: CGFloat) -> CGFloat {
+        contentWidth - horizontalPadding * 2 - iconWidth - closeWidth - spacing * 2
+    }
+
 }

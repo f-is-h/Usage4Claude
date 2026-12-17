@@ -18,6 +18,8 @@
 "menu.quit" = "Usage4Claudeを終了";
 "menu.account" = "アカウント";
 "menu.account_prefix" = "アカウント:";
+"menu.switch_to_pace_view" = "ペース表示に切り替え";
+"menu.switch_to_ring_view" = "リング表示に切り替え";
 
 // MARK: - Usage Detail View
 "usage.title" = "Claude使用状況";
@@ -30,6 +32,8 @@
 "usage.go_to_settings" = "設定へ";
 "usage.reset_time" = "リセット時刻";
 "usage.used" = "使用済";
+"usage.ring_pace_hint" = "リング上の点は、使用量を均等に配分した場合に今ちょうど使っているはずの位置です。点を越えていたら使うペースが速めということです。不要なら設定でオフにできます。⋯ メニューからペース表示に切り替えられます。";
+"usage.ring_pace_hint_pace_view" = "⋯ メニューからリング表示とペース表示を切り替えられます。";
 "usage.five_hour_limit" = "5時間制限";
 "usage.seven_day_limit" = "7日間制限";
 "usage.five_hour_limit_short" = "5h";
@@ -447,6 +451,8 @@
 "graph_style.linear_description" = "各リミットを均等な使用ペースと比較して表示";
 "graph_style.weekdays_only" = "平日のみ";
 "graph_style.weekdays_only_description" = "週間制限のペースを平日の時間だけで計算します（土曜・日曜は除外）";
+"graph_style.ring_pace_marker" = "リングにペースマーカーを表示";
+"graph_style.ring_pace_marker_description" = "使用量を均等に配分した場合に今ちょうど使っているはずの位置を、リング上の点で示します";
 
 /* Codex OAuth Login (system browser) */
 "weblogin.codex_oauth_preparing" = "サインインを準備しています…";

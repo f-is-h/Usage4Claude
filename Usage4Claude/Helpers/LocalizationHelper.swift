@@ -26,6 +26,8 @@ enum L {
         static var quit: String { localized("menu.quit") }
         static var account: String { localized("menu.account") }
         static var accountPrefix: String { localized("menu.account_prefix") }
+        static var switchToPaceView: String { localized("menu.switch_to_pace_view") }
+        static var switchToRingView: String { localized("menu.switch_to_ring_view") }
     }
 
     // MARK: - Account Management
@@ -66,6 +68,8 @@ enum L {
         static var goToSettings: String { localized("usage.go_to_settings") }
         static var resetTime: String { localized("usage.reset_time") }
         static var used: String { localized("usage.used") }
+        static var ringPaceHint: String { localized("usage.ring_pace_hint") }
+        static var ringPaceHintPaceView: String { localized("usage.ring_pace_hint_pace_view") }
         static var fiveHourLimit: String { localized("usage.five_hour_limit") }
         static var sevenDayLimit: String { localized("usage.seven_day_limit") }
         static var fiveHourLimitShort: String { localized("usage.five_hour_limit_short") }
@@ -593,6 +597,8 @@ enum L {
         static var linearDescription: String { localized("graph_style.linear_description") }
         static var weekdaysOnly: String { localized("graph_style.weekdays_only") }
         static var weekdaysOnlyDescription: String { localized("graph_style.weekdays_only_description") }
+        static var ringPaceMarker: String { localized("graph_style.ring_pace_marker") }
+        static var ringPaceMarkerDescription: String { localized("graph_style.ring_pace_marker_description") }
     }
 
     // MARK: - Helper Methods

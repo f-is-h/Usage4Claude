@@ -18,6 +18,8 @@
 "menu.quit" = "Usage4Claude 종료";
 "menu.account" = "계정";
 "menu.account_prefix" = "계정:";
+"menu.switch_to_pace_view" = "페이스 보기로 전환";
+"menu.switch_to_ring_view" = "링 보기로 전환";
 
 // MARK: - Usage Detail View
 "usage.title" = "Claude 사용 현황";
@@ -30,6 +32,8 @@
 "usage.go_to_settings" = "인증 정보 설정하기";
 "usage.reset_time" = "재설정 시간";
 "usage.used" = "사용함";
+"usage.ring_pace_hint" = "링 위의 점은 사용량을 고르게 나눠 썼을 때 지금쯤 도달해 있어야 할 위치입니다. 진행이 점을 넘었다면 빨리 쓰고 있다는 뜻입니다. 필요 없으면 설정에서 끌 수 있고, ⋯ 메뉴에서 페이스 보기로 전환할 수 있습니다.";
+"usage.ring_pace_hint_pace_view" = "⋯ 메뉴에서 링 보기와 페이스 보기를 전환할 수 있습니다.";
 "usage.five_hour_limit" = "5시간 제한";
 "usage.seven_day_limit" = "7일 제한";
 "usage.five_hour_limit_short" = "5h";
@@ -447,6 +451,8 @@
 "graph_style.linear_description" = "각 한도를 균등한 사용 속도와 비교해 표시";
 "graph_style.weekdays_only" = "평일만";
 "graph_style.weekdays_only_description" = "주간 한도의 사용 속도를 평일 시간만으로 계산합니다(토요일·일요일 제외)";
+"graph_style.ring_pace_marker" = "링에 페이스 마커 표시";
+"graph_style.ring_pace_marker_description" = "사용량을 고르게 나눠 썼을 때 지금쯤 도달해 있어야 할 위치를 링 위의 점으로 표시합니다";
 
 /* Codex OAuth Login (system browser) */
 "weblogin.codex_oauth_preparing" = "로그인 준비 중…";

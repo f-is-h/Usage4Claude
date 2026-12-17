@@ -49,7 +49,8 @@ let package = Package(
                 "Helpers/OAuthGrantFailure.swift",
                 "Helpers/UsageDisplayMode.swift",
                 "Helpers/NetworkCachePolicy.swift",
-                "Helpers/UsagePaceGraphMath.swift"
+                "Helpers/UsagePaceGraphMath.swift",
+                "Helpers/RingPaceMarkerGeometry.swift"
             ]
         ),
         .testTarget(

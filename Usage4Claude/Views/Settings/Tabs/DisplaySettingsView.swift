@@ -50,8 +50,32 @@ struct DisplaySettingsView: View {
                         }
                         .padding(.leading, 20)
 
-                        // 仅工作日（只对线性图有意义）
-                        if settings.graphDisplayType == .pace {
+                        // 圆环上的节奏标记（只对圆环图有意义）
+                        if settings.graphDisplayType == .ring {
+                            HStack {
+                                Toggle("", isOn: $settings.showRingPaceMarker)
+                                    .toggleStyle(.switch)
+                                    .controlSize(.mini)
+                                    .focusable(false)
+                                    .labelsHidden()
+                                Text(L.GraphStyle.ringPaceMarker)
+                                Spacer()
+                            }
+
+                            HStack(alignment: .top, spacing: 4) {
+                                Image(systemName: "info.circle.fill")
+                                    .font(.caption2)
+                                    .foregroundColor(.blue)
+                                Text(L.GraphStyle.ringPaceMarkerDescription)
+                                    .font(.caption)
+                                    .foregroundColor(.secondary)
+                                    .fixedSize(horizontal: false, vertical: true)
+                            }
+                            .padding(.leading, 20)
+                        }
+
+                        // 仅工作日：决定节奏怎么算，节奏图和圆环上的节奏标记都受它影响
+                        if settings.graphDisplayType == .pace || settings.showRingPaceMarker {
                             HStack {
                                 Toggle("", isOn: $settings.paceGraphWeekdaysOnly)
                                     .toggleStyle(.switch)

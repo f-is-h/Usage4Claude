@@ -385,7 +385,12 @@ class MenuBarUI: NSObject {
     ///   - shouldShowBadge: 是否显示更新徽章
     ///   - target: 菜单项目标对象
     /// - Returns: 配置好的 NSMenu 实例
-    func createStandardMenu(hasUpdate: Bool, shouldShowBadge: Bool, target: AnyObject?) -> NSMenu {
+    func createStandardMenu(
+        hasUpdate: Bool,
+        shouldShowBadge: Bool,
+        highlightsGraphTypeSwitch: Bool = false,
+        target: AnyObject?
+    ) -> NSMenu {
         let menu = NSMenu()
 
         // 账户选择子菜单（多账户时显示）
@@ -422,6 +427,29 @@ class MenuBarUI: NSObject {
         if hasAccountMenuItems {
             menu.addItem(NSMenuItem.separator())
         }
+
+        // 圆环 / 节奏视图切换：位置和文案与主界面三点菜单里的那一项保持一致
+        let isRingView = settings.graphDisplayType == .ring
+        let graphTypeItem = NSMenuItem(
+            title: isRingView ? L.Menu.switchToPaceView : L.Menu.switchToRingView,
+            action: #selector(MenuBarManager.toggleGraphDisplayType),
+            keyEquivalent: ""
+        )
+        graphTypeItem.target = target
+        let graphTypeIconName = isRingView ? "chart.line.uptrend.xyaxis" : "circle.circle"
+        setMenuItemIcon(graphTypeItem, systemName: graphTypeIconName)
+        // 节奏标记的介绍还没看过时，标题后带彩虹色「NEW」，和三点菜单里一致；
+        // 做法同「检查更新」：Tab 推到右侧，逐字上色。各语言统一用英文 NEW
+        if highlightsGraphTypeSwitch {
+            let baseText = graphTypeItem.title
+            let badgeText = "NEW"
+            graphTypeItem.attributedTitle = createRainbowText(
+                "\(baseText)\t\(badgeText)",
+                highlightRange: NSRange(location: baseText.utf16.count + 1, length: badgeText.utf16.count)
+            )
+        }
+        menu.addItem(graphTypeItem)
+        menu.addItem(NSMenuItem.separator())
 
         // 设置：带 ⌘, 的主入口，落在设置窗口第一页而不是某个特定标签
         let settingsItem = NSMenuItem(

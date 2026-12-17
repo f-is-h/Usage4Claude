@@ -18,6 +18,9 @@ struct CodexColumnView: View {
     var onRefresh: (() -> Void)?
     var onAnimationHint: ((String) -> Void)?
     var onToggleRemainingMode: (() -> Void)?
+    /// 圆环图还是节奏图。由主界面传入而不是自己读设置：
+    /// 主界面的三点菜单可以切换视图，两列要跟着同一份状态一起重绘
+    var graphDisplayType: GraphDisplayType = UserSettings.shared.graphDisplayType
 
     private var activeCodexTypes: [LimitType] {
         UserSettings.shared.getActiveDisplayTypes(usageData: nil, codexUsageData: codexUsageData)
@@ -65,7 +68,7 @@ struct CodexColumnView: View {
             // 圆环区域
             // 根据用户设置选择圆环图或节奏图
             Group {
-                switch UserSettings.shared.graphDisplayType {
+                switch graphDisplayType {
                 case .ring:
                     ZStack {
                         if let primary = primaryRingData {
@@ -74,11 +77,13 @@ struct CodexColumnView: View {
                                 usedPercentage: primary.percentage,
                                 showRemainingMode: showRemainingMode
                             )
+                            let paceLayout = ringPaceLayout(primary: primary)
 
                             // 背景圆环
                             Circle()
                                 .stroke(Color.gray.opacity(0.2), lineWidth: 10)
                                 .frame(width: 100, height: 100)
+                                .ringPaceHoles(paceLayout, on: .primary)
 
                             // 主进度条（刷新中显示加载动画）
                             if isCodexRefreshing {
@@ -95,6 +100,7 @@ struct CodexColumnView: View {
                                         UsageRingDisplay.toggleAnimation,
                                         value: primaryRange
                                     )
+                                    .ringPaceHoles(paceLayout, on: .primary)
                             }
 
                             // 外层细圆环（Secondary / 7天）
@@ -107,6 +113,7 @@ struct CodexColumnView: View {
                                 Circle()
                                     .stroke(Color.gray.opacity(0.15), lineWidth: 3)
                                     .frame(width: 114, height: 114)
+                                    .ringPaceHoles(paceLayout, on: .outer)
 
                                 if isCodexRefreshing {
                                     codexOuterLoadingAnimation()
@@ -122,6 +129,7 @@ struct CodexColumnView: View {
                                             UsageRingDisplay.toggleAnimation,
                                             value: secondaryRange
                                         )
+                                        .ringPaceHoles(paceLayout, on: .outer)
                                 }
                             }
 
@@ -129,6 +137,13 @@ struct CodexColumnView: View {
                             DetailUsageRingCenterText(
                                 usedPercentage: primary.percentage,
                                 showRemainingMode: showRemainingMode
+                            )
+
+                            // 节奏标记
+                            RingPaceMarkerLayer(
+                                layout: paceLayout,
+                                primaryColor: primaryColor,
+                                outerColor: UsageColorScheme.codexSecondaryColorSwiftUI(secondaryData?.percentage ?? 0)
                             )
                         }
                     }
@@ -152,7 +167,7 @@ struct CodexColumnView: View {
             }
             .onLongPressGesture(minimumDuration: 3.0) {
                 // 长按圆环切换动画类型（仅圆环图有效）
-                guard UserSettings.shared.graphDisplayType == .ring else { return }
+                guard graphDisplayType == .ring else { return }
                 let allTypes = UsageDetailView.LoadingAnimationType.allCases
                 let currentIndex = allTypes.firstIndex(of: animationType) ?? 0
                 animationType = allTypes[(currentIndex + 1) % allTypes.count]
@@ -176,6 +191,27 @@ struct CodexColumnView: View {
             }
             .padding(.horizontal, 14)
         }
+    }
+
+    /// Codex 双圆环上节奏标记的布局
+    private func ringPaceLayout(primary: CodexUsageData.LimitData) -> RingPaceMarkerLayout {
+        let settings = UserSettings.shared
+
+        func fraction(_ type: LimitType, resetsAt: Date?) -> Double? {
+            RingPaceMarkerGeometry.markerFraction(
+                isEnabled: settings.showRingPaceMarker,
+                isRefreshing: isCodexRefreshing,
+                resetsAt: resetsAt,
+                windowSeconds: PaceGraphView.windowSeconds(for: type),
+                weekdaysOnly: settings.paceGraphWeekdaysOnly
+            )
+        }
+
+        return RingPaceMarkerLayout(
+            primaryFraction: primaryRingType.flatMap { fraction($0, resetsAt: primary.resetsAt) },
+            outerFraction: showSecondaryRing ? fraction(.codexSecondary, resetsAt: secondaryData?.resetsAt) : nil,
+            hasOuterRing: showSecondaryRing
+        )
     }
 
     private func primaryRingColor(for percentage: Double) -> Color {
