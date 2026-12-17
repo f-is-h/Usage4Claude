@@ -40,6 +40,32 @@
         <language>en</language>
         <!-- Items go here. Top item is the latest version. -->
         <item>
+            <title>v3.6.0</title>
+            <pubDate>Thu, 17 Dec 2026 06:03:05 +0000</pubDate>
+            <sparkle:version>3.6.0</sparkle:version>
+            <sparkle:shortVersionString>3.6.0</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>13.0</sparkle:minimumSystemVersion>
+            <link>https://github.com/f-is-h/Usage4Claude/releases/tag/v3.6.0</link>
+            <description sparkle:format="markdown"><![CDATA[
+⚠️ **This update fixes Claude reset times not showing.** After a change on Claude's side, the popover only showed usage percentages without reset times. Please update to get them back.
+
+### Added
+- **Pace markers on the rings**: Each ring in the popover now has a small dot showing where you'd be if you spread your usage evenly. If the ring has passed the dot, you're using it faster than time is passing. You can hide the dots in Settings → Display
+- **Quick view switch**: Switch between Ring and Pace views from the ⋯ menu in the popover or from the menu bar icon's menu
+
+### Changed
+- **Clearer hint when the app is closed by macOS**: When the disk is nearly full, macOS can quit menu bar apps while it frees up space, without leaving a crash report. The diagnostic report now mentions this and suggests checking your free disk space
+
+### Fixed
+- **Claude reset times not showing**: After a change on Claude's side, the popover showed usage percentages but no reset times. They're back
+- **"Not Found" for Launch at Login on a fresh install**: The setting showed a red error before you had ever turned it on. It now shows "Disabled"
+            ]]></description>
+            <enclosure
+              url="https://github.com/f-is-h/Usage4Claude/releases/download/v3.6.0/Usage4Claude-v3.6.0.dmg"
+              sparkle:edSignature="dP14b5P1PbtFlsKeuSo4PvP1ChuD0LChrRBw8pOHxEEW/gDY7s9KahWQQEjBwDNO1HEYeYwGJooRTrbGzWTYDQ==" length="6114231"
+              type="application/octet-stream"/>
+        </item>
+        <item>
             <title>v3.5.0</title>
             <pubDate>Thu, 24 Sep 2026 06:53:54 +0000</pubDate>
             <sparkle:version>3.5.0</sparkle:version>
