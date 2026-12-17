@@ -13,6 +13,21 @@
 > 版本号权威源仍是 CHANGELOG.md（与 Xcode `MARKETING_VERSION` 校验一致）。
 > 发版时本文件必须有对应的 `## [X.Y.Z]` 段落，否则 Sparkle / Release 正文会为空。
 
+## [3.6.0] - 2026-12-17
+
+⚠️ **This update fixes Claude reset times not showing.** After a change on Claude's side, the popover only showed usage percentages without reset times. Please update to get them back.
+
+### Added
+- **Pace markers on the rings**: Each ring in the popover now has a small dot showing where you'd be if you spread your usage evenly. If the ring has passed the dot, you're using it faster than time is passing. You can hide the dots in Settings → Display
+- **Quick view switch**: Switch between Ring and Pace views from the ⋯ menu in the popover or from the menu bar icon's menu
+
+### Changed
+- **Clearer hint when the app is closed by macOS**: When the disk is nearly full, macOS can quit menu bar apps while it frees up space, without leaving a crash report. The diagnostic report now mentions this and suggests checking your free disk space
+
+### Fixed
+- **Claude reset times not showing**: After a change on Claude's side, the popover showed usage percentages but no reset times. They're back
+- **"Not Found" for Launch at Login on a fresh install**: The setting showed a red error before you had ever turned it on. It now shows "Disabled"
+
 ## [3.5.0] - 2026-09-24
 
 ### Added

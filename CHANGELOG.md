@@ -5,12 +5,18 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [3.6.0] - 2026-12-17
+
+### Added
+- **Pace markers on the popover rings**: Each usage ring gets a station marker at the share of its limit window that has elapsed, so the arc passing it means usage is ahead of an even pace. The thick ring uses an 11pt marker (12pt without a thin ring) with a 1.5pt border and a 4pt core, the thin ring a 5.5pt marker with a 1pt border; both follow the arc's current color, and a mask punches the station's inside out of the ring so the popover material shows through. The elapsed ratio is shared with the pace graph, weekdays-only included. A Display setting turns the markers off (on by default), and the weekdays-only toggle now shows whenever the markers are on. Marker geometry and visibility rules are unit-tested
+- **Switch between Ring and Pace views from the menus**: "Switch to Pace View" / "Switch to Ring View" in the popover's three-dot menu and the status item menu write the same graph style setting as Display settings. The graph style is now passed into the Codex column so both columns follow the switch
+- **One-time hint for upgraders**: A bar at the bottom of the popover explains the markers and where to switch views (in pace view it only covers the view switch), with a red dot on the three-dot button and a rainbow NEW after the view switch item in both menus while it is unseen. It is marked seen when the bar is closed, either menu is opened or the view is switched; closing the popover does not count
 
 ### Changed
 - **External termination message names storage cleanup**: On macOS 26, when the disk is nearly full, CacheDelete purges app container caches and SIGKILLs menu bar apps to do it (termination code `0xBADDD15C`, `CacheDeleteAppContainerCaches` in the runningboardd log), which leaves no `.ips`. That was the actual cause behind #79, but the "terminated externally" verdict only listed crash, force quit or memory pressure, so everyone looked in the wrong place. The diagnostic report and the startup log line now list storage cleanup too, and the report suggests checking free disk space first when there is no crash report. The sandbox keeps the app from reading the system log, so it still cannot tell which cause applied (diagnosed by @olliiiver, #79)
 
 ### Fixed
+- **Claude reset times disappeared**: The OAuth usage API started returning `resets_at` without fractional seconds and with a `+00:00` offset (e.g. `2026-12-17T07:30:00+00:00`). Both date parsers required fractional seconds, so every reset time decoded to nil and the popover showed percentages with no reset times. The two duplicate parsers are merged into one `parseResetDate` that tries the fractional format first, then the plain one. `UsageResponseTests` covers the real response, a plain `Z` timestamp, scoped limits and unparseable strings
 - **Launch at login showed a red "Not Found" on a fresh install**: Before the app has ever called `register()`, `SMAppService.mainApp.status` reports `.notFound`; it only becomes `.notRegistered` after a register/unregister round trip. The settings page rendered `.notFound` as an error (red cross, "Not Found"), so every new user saw what looked like a failure for the normal initial state, and it only turned into "Disabled" after toggling the setting on and off once. Both states now display as "Disabled". Genuine registration failures are unaffected: they surface when `register()` throws, through the existing error alert, and never depended on this label. The now-unused `launch.status.not_found` string is removed from all 7 languages
 
 ## [3.5.0] - 2026-09-24
@@ -615,6 +621,7 @@ Key, Organization ID)
 
 ---
 
+[3.6.0]: https://github.com/f-is-h/Usage4Claude/releases/tag/v3.6.0
 [3.5.0]: https://github.com/f-is-h/Usage4Claude/releases/tag/v3.5.0
 [3.4.1]: https://github.com/f-is-h/Usage4Claude/releases/tag/v3.4.1
 [3.4.0]: https://github.com/f-is-h/Usage4Claude/releases/tag/v3.4.0
