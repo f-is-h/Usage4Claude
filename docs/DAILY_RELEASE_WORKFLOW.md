@@ -67,7 +67,7 @@ Cmd + R
 - ✅ CHANGELOG.md 的新版本条目（技术细节）
 - ✅ docs/RELEASE_NOTES.md 的新版本条目（面向用户 + 致谢）
 
-> 💡 **发版 commit message 需手工编写**（格式见步骤 4）。**Release Notes 也不用发布后手写**：
+> 💡 **发版 commit message 由 Claude 提候选、你选定**（见步骤 4）。**Release Notes 也不用发布后手写**：
 > 发版前写好 `docs/RELEASE_NOTES.md`，CI 自动用它生成 GitHub Release 正文和 Sparkle 弹窗内容。
 
 ---
@@ -108,15 +108,16 @@ Cmd + R
 
 ### 步骤 4：提交并推送（触发 Workflow）
 
-**手工编写发版 Commit Message：**
+**用 Claude 发版（release skill）时：** Claude 给出 2–3 个候选标题，你在选项里选一个
+（或用 Other 改写），选定即授权 Claude 执行下面的 commit 与 push；不选就什么都不发生。
+
+**自己动手时：**
 
 ```bash
-cd /path/to/Usage4Claude
+# 只添加发版文件，不要 git add .
+git add CHANGELOG.md docs/RELEASE_NOTES.md Usage4Claude.xcodeproj/project.pbxproj
 
-# 添加所有改动
-git add .
-
-# 提交（发版 commit message 手工编写，不走 COMMIT_MESSAGE_GUIDELINES 那套）
+# 发版 commit message 不走 COMMIT_MESSAGE_GUIDELINES 那套。
 # 只写一行标题，不要正文：CI 只取第一行（去掉 [release]）作为 Release 标题，
 # 正文不被使用（Release 正文来自 docs/RELEASE_NOTES.md）
 git commit -m "[release] v1.X.X - 简短标题"

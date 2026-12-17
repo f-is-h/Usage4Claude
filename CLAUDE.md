@@ -22,11 +22,12 @@ A macOS menu bar app that monitors Claude / Codex subscription usage. Swift + Sw
 - Localization: `L.xxx` accessors (`Helpers/LocalizationHelper.swift`) → `Resources/*.lproj/Localizable.strings`;
   new keys must be synced across all 7 languages (de/en/fr/ja/ko/zh-Hans/zh-Hant)
 - `Tests/`: SwiftPM test target, only covers pure-function files listed in `Package.swift`'s sources
-- `.agents/skills/`: ready-made skills exist for release and screenshot capture (capture-usage4claude-screenshots)
+- `.agents/skills/`: ready-made skills exist for release and screenshot capture (capture-usage4claude-screenshots).
+  This is the single source shared with Codex; `.claude/skills` is a symlink to it so Claude Code lists them under `/`
 
 ## Key Conventions
 
-- Commits: English, no emoji, no Co-Authored-By — see `docs/COMMIT_MESSAGE_GUIDELINES.md` (release commits are hand-written by the owner)
+- Commits: English, no emoji, no Co-Authored-By — see `docs/COMMIT_MESSAGE_GUIDELINES.md` (release commits: one-line `[release] vX.Y.Z - title`; Claude proposes titles, the owner picks one, then Claude commits and pushes — see the release skill)
 - Releases: `CHANGELOG.md` is the authoritative version source and technical record; `docs/RELEASE_NOTES.md` is the
   user-facing text for the Sparkle popup/Release body. A commit message with a `[release]` prefix pushed to main
   triggers a fully automated CI release — see `docs/DAILY_RELEASE_WORKFLOW.md`

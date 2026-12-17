@@ -7,8 +7,8 @@ description: 发布 Usage4Claude 新版本时使用。当用户说“发布新�
 
 Usage4Claude 采用 **CI 自动发布**：向 `main` push 一个满足条件的 commit 后，
 GitHub Actions（`.github/workflows/release.yml`）自动完成构建、签名、发 Release、
-更新 Sparkle 更新源。你（Claude）的职责是准备好发版材料并引导用户完成触发，
-**不代替用户执行发版 commit 与 push**。
+更新 Sparkle 更新源。你（Claude）的职责是准备好发版材料、提出发版 commit 标题候选，
+**用户在选项里选定后**由你执行发版 commit 与 push；用户没选定之前绝不 commit/push。
 
 > 若根目录存在 `NEXT_RELEASE.md`，说明本次发版有一次性特殊情况，**先读它**再按本流程走。
 
@@ -121,22 +121,32 @@ APP=$(find ~/Library/Developer/Xcode/DerivedData -name Usage4Claude.app -path '*
 /usr/libexec/PlistBuddy -c "Print :CFBundleVersion" "$APP/Contents/Info.plist"  # 应与 Version 相同
 ```
 
-### 6. 发版 commit + push（**commit 由用户手写**）
+### 6. 发版 commit + push（**你提候选，用户选定后你执行**）
 
-发版 commit message 不走日常 `COMMIT_MESSAGE_GUIDELINES` 那套，由用户手工编写。
-你只提供草稿供参考，**不擅自 commit/push**——`git add`/`commit`/`push` 需用户确认后执行。
+发版 commit message 不走日常 `COMMIT_MESSAGE_GUIDELINES` 那套：
 
-- **只写一行标题，不要正文。** CI 只取第一行（去掉 `[release]` 前缀）作为 GitHub
-  Release 标题；正文不被使用（Release 正文来自 RELEASE_NOTES），写了也是浪费。
-- 格式：
+- **只写一行标题，不要正文，也不加 Co-Authored-By。** CI 只取第一行（去掉 `[release]`
+  前缀）作为 GitHub Release 标题；正文不被使用（Release 正文来自 RELEASE_NOTES）。
+- 格式：`[release] vX.Y.Z - 简短标题`，标题用英文，突出本版最重要的一两件事
+  （如有影响所有用户的修复，放在前面）。
 
-```
-[release] vX.Y.Z - 简短标题
-```
+步骤：
 
-- 触发前自检：commit 含 `[release]`、本次改动含 `CHANGELOG.md`/`docs/RELEASE_NOTES.md`、目标分支 `main`。
+1. **自检**：`git status --short` 确认只有本次发版要的改动；当前分支是 `main`；
+   `git log origin/main..HEAD --oneline` 列出会一起推上去的已有 commit。
+2. **用 AskUserQuestion 让用户选**：给 2–3 个候选标题作为选项（推荐的放第一个并标
+   `(Recommended)`），问题里写明「选定后会 commit 这几个文件并 push 到 main，触发 CI 正式发版」，
+   并列出要提交的文件和会一起推送的已有 commit 数。用户可通过 Other 自己改写标题。
+3. **用户选定后执行**（选择本身就是对本次 commit + push 的明确授权，只对这一次有效）：
+   ```bash
+   git add CHANGELOG.md docs/RELEASE_NOTES.md Usage4Claude.xcodeproj/project.pbxproj  # 只加发版文件，不用 git add .
+   git commit -m "[release] vX.Y.Z - <选定标题>"
+   git push origin main
+   ```
+   push 走 HTTPS 远程，沙箱内若失败（证书/网络），对该条 Bash 设 `dangerouslyDisableSandbox: true`。
+4. 用户拒绝或要改材料：回到对应步骤，不 commit。
 
-推送后 CI 触发。
+推送后 CI 触发，接着进入第 7 步监控。
 
 ### 7. 监控 CI
 
@@ -195,7 +205,8 @@ xcodebuild -project Usage4Claude.xcodeproj -scheme Usage4Claude \
 
 ## 红线清单
 
-- 发版 commit 与 push **由用户执行**，你只准备材料 + 提供草稿。
+- 发版 commit 与 push **只在用户于 AskUserQuestion 里选定标题后执行**；没选、拒绝或
+  只是在聊别的，都不 commit/push。日常（非发版）commit 仍然不擅自 push。
 - 发版前 `CHANGELOG.md` 与 `docs/RELEASE_NOTES.md` 都要有当前版本段落。
 - CHANGELOG 版本号与 Xcode `MARKETING_VERSION` 必须一致。
 - 只改 Version，**不碰 Build 号**（自动跟随 MARKETING_VERSION）。
