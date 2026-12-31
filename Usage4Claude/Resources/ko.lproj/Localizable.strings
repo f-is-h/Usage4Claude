@@ -480,3 +480,10 @@
 "settings.general.codex_announcement_section" = "Codex 리셋 예고 (Beta)";
 "settings.general.codex_announcement_enable" = "리셋 예고 배지 표시";
 "settings.general.codex_announcement_hint" = "OpenAI의 Tibo Sottiaux가 아직 지나지 않은 전역 리셋을 공개적으로 예고했을 때만 Codex 링 옆에 작은 배지가 표시됩니다. 대부분의 시간에는 아무것도 표시되지 않습니다. 데이터는 독립 커뮤니티 프로젝트인 codex-reset.com에서 제공됩니다(Beta: 데이터 출처가 변경되거나 중단될 수 있음). 끄면 해당 사이트로 어떤 요청도 보내지 않습니다.";
+
+"claude_announcement.title" = "리셋 가능";
+"claude_announcement.timing" = "Anthropic에서 %@까지 사용 한도 리셋 기회를 제공합니다(%@). Claude의 설정 > 사용량에서 확인하세요.";
+"claude_announcement.tooltip_footer" = "출처: claude-reset.com";
+"settings.general.claude_announcement_section" = "Claude 사용 한도 리셋";
+"settings.general.claude_announcement_enable" = "리셋 가능 배지 표시";
+"settings.general.claude_announcement_hint" = "독립 프로젝트인 claude-reset.com에서 데이터를 가져옵니다. 끄면 이 사이트로 요청을 보내지 않습니다.";

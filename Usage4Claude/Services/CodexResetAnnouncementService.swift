@@ -2,12 +2,14 @@
 //  CodexResetAnnouncementService.swift
 //  Usage4Claude
 //
-//  Fetches Codex reset announcements from codex-reset.com (Beta feature; the
+//  Fetches public Claude and Codex reset announcements (Beta feature; the
 //  data source is an independent third-party community project with no SLA).
 //
-//  One request: GET /api/forecast (~6KB), parsed for `latest_alert`. See
+//  Codex: GET /api/forecast (~6KB), parsed for `latest_alert`. See
 //  CodexResetAnnouncement.swift for why this replaced 3.4.x's two-stage
 //  forecast + timeline probe.
+//
+//  Claude: GET /api/v1/status, parsed for a banked reset with a future deadline.
 //
 //  Nothing fetched is kept on the machine. The site answers
 //  `cache-control: public, max-age=60`, and a default URLSession would write
@@ -35,7 +37,33 @@
 
 import Foundation
 
-final class CodexResetAnnouncementService {
+protocol ResetAnnouncement: Sendable {
+    static var endpoint: URL { get }
+    static func decode(_ data: Data, now: Date) throws -> Self?
+    func isActive(at now: Date) -> Bool
+}
+
+extension ClaudeResetAnnouncement: ResetAnnouncement {
+    static let endpoint = URL(string: "https://claude-reset.com/api/v1/status?ref=gh-usage4claude")!
+}
+
+extension CodexResetAnnouncement: ResetAnnouncement {
+    static let endpoint = URL(string: "https://codex-reset.com/api/forecast")!
+
+    static func decode(_ data: Data, now: Date) throws -> Self? {
+        let forecast = try JSONDecoder().decode(CodexForecastResponse.self, from: data)
+        if forecast.hasUnrecognizedSignal {
+            // 仍按「无预告」处理（失败静默契约），但必须留下痕迹：
+            // 3.4.x 读错数据源漏掉 2026-09-12 的预告时，日志里什么都没有
+            let kind = forecast.latestAlert?.kind ?? "nil"
+            let state = forecast.latestAlert?.state ?? "nil"
+            AppLog.warning(.api, "Codex reset announcement (Beta): forecast reports an official signal but latest_alert is missing or unrecognized (kind=\(kind), state=\(state)); the source schema may have changed")
+        }
+        return forecast.activeAnnouncement(now: now)
+    }
+}
+
+final class ResetAnnouncementService<Announcement: ResetAnnouncement> {
 
     /// 非 2xx 响应。单独建型是为了在 performFetch 里与网络/解码错误走同一条静默路径
     private enum FetchError: Error {
@@ -44,14 +72,13 @@ final class CodexResetAnnouncementService {
 
     // MARK: - Properties
 
-    private let forecastURL = URL(string: "https://codex-reset.com/api/forecast")!
     private let session: URLSession
 
-    private var cachedAnnouncement: CodexResetAnnouncement?
+    private var cachedAnnouncement: Announcement?
     private var cachedAt: Date?
     private var lastAttemptAt: Date?
     private var consecutiveFailures = 0
-    private var inFlight: Task<CodexResetAnnouncement?, Never>?
+    private var inFlight: Task<Announcement?, Never>?
 
     // MARK: - Initialization
 
@@ -71,7 +98,7 @@ final class CodexResetAnnouncementService {
 
     /// 主入口。缓存新鲜、被频率策略拦下、请求失败——一律经由 completion(nil ~ 有效预告) 同步语义返回，
     /// 调用方无需区分「没有预告」和「这次没去问」。completion 一律主线程回调。
-    func announcement(completion: @escaping (CodexResetAnnouncement?) -> Void) {
+    func announcement(completion: @escaping (Announcement?) -> Void) {
         let now = Date()
         let state = CodexAnnouncementFetchPolicy.State(
             lastAttemptAt: lastAttemptAt,
@@ -91,7 +118,7 @@ final class CodexResetAnnouncementService {
         }
 
         lastAttemptAt = now
-        let task = Task<CodexResetAnnouncement?, Never> { [weak self] in
+        let task = Task<Announcement?, Never> { [weak self] in
             await self?.performFetch()
         }
         inFlight = task
@@ -106,30 +133,20 @@ final class CodexResetAnnouncementService {
     // MARK: - Private
 
     /// 缓存里的预告若已过期，视同「无预告」——不依赖下次抓取周期才消失
-    private func freshCachedAnnouncement(at now: Date) -> CodexResetAnnouncement? {
+    private func freshCachedAnnouncement(at now: Date) -> Announcement? {
         guard let cachedAnnouncement, cachedAnnouncement.isActive(at: now) else { return nil }
         return cachedAnnouncement
     }
 
-    private func performFetch() async -> CodexResetAnnouncement? {
+    private func performFetch() async -> Announcement? {
         do {
-            let data = try await fetchJSON(from: forecastURL)
-            let forecast = try JSONDecoder().decode(CodexForecastResponse.self, from: data)
-
-            if forecast.hasUnrecognizedSignal {
-                // 仍按「无预告」处理（失败静默契约），但必须留下痕迹：
-                // 3.4.x 读错数据源漏掉 2026-09-12 的预告时，日志里什么都没有
-                let kind = forecast.latestAlert?.kind ?? "nil"
-                let state = forecast.latestAlert?.state ?? "nil"
-                AppLog.warning(.api, "Codex reset announcement (Beta): forecast reports an official signal but latest_alert is missing or unrecognized (kind=\(kind), state=\(state)); the source schema may have changed")
-            }
-
-            let announcement = forecast.activeAnnouncement(now: Date())
+            let data = try await fetchJSON(from: Announcement.endpoint)
+            let announcement = try Announcement.decode(data, now: Date())
             recordSuccess(announcement: announcement)
             return announcement
         } catch {
             // 失败静默契约：只记日志，绝不向调用方传播错误
-            AppLog.trace(.api, "Codex reset announcement (Beta) fetch failed; ignoring silently by design: \(error.localizedDescription)")
+            AppLog.trace(.api, "\(Announcement.self) fetch failed; ignoring silently by design: \(error.localizedDescription)")
             consecutiveFailures += 1
             return nil
         }
@@ -145,7 +162,7 @@ final class CodexResetAnnouncementService {
         return data
     }
 
-    private func recordSuccess(announcement: CodexResetAnnouncement?) {
+    private func recordSuccess(announcement: Announcement?) {
         consecutiveFailures = 0
         cachedAnnouncement = announcement
         cachedAt = Date()
@@ -161,8 +178,8 @@ final class CodexResetAnnouncementService {
         return request
     }
 
-    private static let userAgent: String = {
+    private static var userAgent: String {
         let version = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "dev"
         return "Usage4Claude/\(version) (+https://github.com/f-is-h/Usage4Claude)"
-    }()
+    }
 }

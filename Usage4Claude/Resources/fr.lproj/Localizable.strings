@@ -480,3 +480,10 @@
 "settings.general.codex_announcement_section" = "Annonce de réinitialisation Codex (Beta)";
 "settings.general.codex_announcement_enable" = "Afficher le badge d'annonce de réinitialisation";
 "settings.general.codex_announcement_hint" = "Affiche un petit badge à côté de l'anneau Codex uniquement lorsque Tibo Sottiaux d'OpenAI a publiquement annoncé une réinitialisation globale encore à venir — la plupart du temps, il n'y a rien à afficher. Les données proviennent de codex-reset.com, un projet communautaire indépendant (Beta : la source peut changer ou disparaître). Désactiver cette option arrête toute requête vers ce site.";
+
+"claude_announcement.title" = "Réinit. possible";
+"claude_announcement.timing" = "Anthropic propose de réinitialiser les limites jusqu’au %@ (%@). Consultez Paramètres > Utilisation dans Claude.";
+"claude_announcement.tooltip_footer" = "Source : claude-reset.com";
+"settings.general.claude_announcement_section" = "Réinitialisation des limites de Claude";
+"settings.general.claude_announcement_enable" = "Afficher le badge pendant l’offre";
+"settings.general.claude_announcement_hint" = "Les données proviennent de claude-reset.com, un projet indépendant. Désactiver cette option interrompt les requêtes vers ce site.";

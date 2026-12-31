@@ -201,7 +201,7 @@ nonisolated struct CodexForecastResponse: Decodable, Sendable {
 
     /// 兼容实测出现过的两种 ISO8601 格式：
     /// 带毫秒 "2026-09-12T03:20:36.000Z" 与不带毫秒 "2026-07-21T16:47:15Z"
-    private static func parseISO8601(_ string: String?) -> Date? {
+    static func parseISO8601(_ string: String?) -> Date? {
         guard let string, !string.isEmpty else { return nil }
         if let date = iso8601WithFractional.date(from: string) { return date }
         return iso8601Plain.date(from: string)

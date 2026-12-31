@@ -23,6 +23,7 @@ struct UsageDetailView: View {
     @Binding var codexErrorRequiresAuthAction: Bool
     /// Codex 三级刷新均失败，需要用户手动重新登录
     @Binding var codexNeedsRelogin: Bool
+    @Binding var claudeResetAnnouncement: ClaudeResetAnnouncement?
     /// Codex 官方重置预告（Beta，第三方数据源 codex-reset.com）；nil 表示无预告或功能已关闭
     @Binding var codexResetAnnouncement: CodexResetAnnouncement?
     @ObservedObject var refreshState: RefreshState
@@ -769,7 +770,9 @@ struct UsageDetailView: View {
                 }
 
                 // 重置预告放在标题行：高度固定，出现/消失都不挤动下方图表，圆环与线性图共用同一位置
-                if provider == .codex, let announcement = codexResetAnnouncement {
+                if provider == .claude, let announcement = claudeResetAnnouncement {
+                    ClaudeResetAnnouncementBadge(announcement: announcement)
+                } else if provider == .codex, let announcement = codexResetAnnouncement {
                     CodexResetAnnouncementBadge(announcement: announcement)
                 }
             }
@@ -1212,6 +1215,7 @@ struct UsageDetailView_Previews: PreviewProvider {
             codexErrorMessage: $codexErrorMsg,
             codexErrorRequiresAuthAction: $codexErrorRequiresAuth,
             codexNeedsRelogin: $codexNeedsRelogin,
+            claudeResetAnnouncement: .constant(nil),
             codexResetAnnouncement: $codexResetAnnouncement,
             refreshState: refreshState,
             hasAvailableUpdate: $hasUpdate,

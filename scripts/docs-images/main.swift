@@ -326,6 +326,7 @@ func detailView(withCodex: Bool) -> some View {
         codexErrorMessage: .constant(nil),
         codexErrorRequiresAuthAction: .constant(false),
         codexNeedsRelogin: .constant(false),
+        claudeResetAnnouncement: .constant(nil),
         codexResetAnnouncement: .constant(nil),
         refreshState: RefreshState(),
         hasAvailableUpdate: .constant(false),

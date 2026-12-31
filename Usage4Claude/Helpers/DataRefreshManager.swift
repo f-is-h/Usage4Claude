@@ -20,8 +20,9 @@ class DataRefreshManager: ObservableObject {
     private let apiService = ClaudeAPIService()
     /// Codex API 服务实例
     private let codexApiService = CodexAPIService()
-    /// Codex 重置预告服务实例（Beta，第三方数据源）——独立于用量刷新链路
-    private let codexAnnouncementService = CodexResetAnnouncementService()
+    /// 重置预告服务实例（各自独立缓存）——独立于用量刷新链路
+    private let claudeAnnouncementService = ResetAnnouncementService<ClaudeResetAnnouncement>()
+    private let codexAnnouncementService = ResetAnnouncementService<CodexResetAnnouncement>()
     /// 定时器管理器
     private let timerManager = TimerManager()
     /// 用户设置实例
@@ -48,6 +49,7 @@ class DataRefreshManager: ObservableObject {
     /// 失败静默契约：无论「没有预告」「网络失败」「解析失败」「功能已关闭」，UI 表现都必须是 nil，
     /// 逐像素一致，绝不打扰用户（见项目计划文档）。
     @Published var codexResetAnnouncement: CodexResetAnnouncement?
+    @Published var claudeResetAnnouncement: ClaudeResetAnnouncement?
     /// 刷新状态管理器
     let refreshState = RefreshState()
 
@@ -403,6 +405,7 @@ class DataRefreshManager: ObservableObject {
         let now = Date()
 
         // 独立旁支，放在最前面：即使下面因最小间隔提前 return，预告检查仍应按自己的频率策略执行
+        fetchClaudeResetAnnouncementIfNeeded()
         fetchCodexResetAnnouncementIfNeeded()
 
         // 用户打开详细界面，强制切换到活跃模式（1分钟刷新）
@@ -431,10 +434,28 @@ class DataRefreshManager: ObservableObject {
     /// 打开 Popover 触发刷新的最小间隔：挡住快速开关弹窗造成的连发
     private static let popoverOpenMinimumInterval: TimeInterval = 10
 
+    private func fetchClaudeResetAnnouncementIfNeeded() {
+        guard settings.showClaudeResetAnnouncement, settings.hasValidCredentials else {
+            setClaudeResetAnnouncement(nil)
+            return
+        }
+        claudeAnnouncementService.announcement { [weak self] announcement in
+            guard let self, self.settings.showClaudeResetAnnouncement,
+                  self.settings.hasValidCredentials else { return }
+            self.setClaudeResetAnnouncement(announcement)
+        }
+    }
+
+    private func setClaudeResetAnnouncement(_ announcement: ClaudeResetAnnouncement?) {
+        guard claudeResetAnnouncement != announcement else { return }
+        claudeResetAnnouncement = announcement
+        refreshState.objectWillChange.send()
+    }
+
     // MARK: - Codex Reset Announcement (Beta)
 
     /// 独立于用量刷新链路的旁支：Codex 官方重置预告（第三方数据源 codex-reset.com）。
-    /// 频率/退避/缓存全部委托给 CodexResetAnnouncementService（内部用
+    /// 频率/退避/缓存全部委托给 ResetAnnouncementService（内部用
     /// CodexAnnouncementFetchPolicy 判定，安静期/关闭状态下几乎不产生网络请求）。
     /// 绝不触碰 refreshState/isLoading/codexErrorMessage——失败静默契约（见项目计划文档）。
     private func fetchCodexResetAnnouncementIfNeeded() {

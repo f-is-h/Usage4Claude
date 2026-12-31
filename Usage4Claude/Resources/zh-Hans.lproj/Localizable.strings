@@ -480,3 +480,10 @@
 "settings.general.codex_announcement_section" = "Codex 重置预告（Beta）";
 "settings.general.codex_announcement_enable" = "显示重置预告徽章";
 "settings.general.codex_announcement_hint" = "仅当 OpenAI 的 Tibo Sottiaux 公开预告了一个尚未到达的全局重置时，才会在 Codex 圆环旁显示一个小徽章——大部分时间不会有任何显示。数据来自第三方社区项目 codex-reset.com（Beta：数据源可能变更或失效）。关闭后将不再向该网站发起任何请求。";
+
+"claude_announcement.title" = "可重置";
+"claude_announcement.timing" = "Anthropic 提供一次额度重置机会，截止时间为%@（%@）。请在 Claude 的「设置 > 用量」中查看。";
+"claude_announcement.tooltip_footer" = "来源：claude-reset.com";
+"settings.general.claude_announcement_section" = "Claude 额度重置";
+"settings.general.claude_announcement_enable" = "显示可重置徽章";
+"settings.general.claude_announcement_hint" = "数据来自独立项目 claude-reset.com。关闭后将不再向该网站发送请求。";

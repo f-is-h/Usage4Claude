@@ -615,6 +615,13 @@ class UserSettings: ObservableObject {
         }
     }
 
+    @Published var showClaudeResetAnnouncement: Bool {
+        didSet {
+            defaults.set(showClaudeResetAnnouncement, forKey: "showClaudeResetAnnouncement")
+            NotificationCenter.default.post(name: .settingsChanged, object: nil)
+        }
+    }
+
     /// 是否显示 Codex 重置预告（Beta，第三方数据源 codex-reset.com）。默认开启；
     /// 状态驱动——只有登录 Codex 后此开关才在设置页可见，关闭后不再发起任何第三方请求。
     @Published var showCodexResetAnnouncement: Bool {
@@ -1078,7 +1085,8 @@ class UserSettings: ObservableObject {
             self.notificationThresholds = .default
         }
 
-        // 加载 Codex 重置预告开关（Beta），默认开启
+        // 加载重置公告开关，默认开启
+        self.showClaudeResetAnnouncement = defaults.object(forKey: "showClaudeResetAnnouncement") as? Bool ?? true
         self.showCodexResetAnnouncement = defaults.object(forKey: "showCodexResetAnnouncement") as? Bool ?? true
 
         // 开机启动状态的加载已搬进 LaunchAtLoginManager.init()
@@ -1197,6 +1205,7 @@ class UserSettings: ObservableObject {
         graphDisplayType = .ring
         paceGraphWeekdaysOnly = false
         showRingPaceMarker = true
+        showClaudeResetAnnouncement = true
         showCodexResetAnnouncement = true
 
         // 重置智能模式状态

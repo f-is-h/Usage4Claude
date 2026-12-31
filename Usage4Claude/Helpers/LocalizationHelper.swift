@@ -112,9 +112,20 @@ enum L {
         static var interfaceLanguage: String { localized("settings.general.interface_language") }
         static var languageHint: String { localized("settings.general.language_hint") }
         static var resetButton: String { localized("settings.general.reset_button") }
+        static var claudeAnnouncementSection: String { localized("settings.general.claude_announcement_section") }
+        static var claudeAnnouncementEnable: String { localized("settings.general.claude_announcement_enable") }
         static var codexAnnouncementSection: String { localized("settings.general.codex_announcement_section") }
         static var codexAnnouncementEnable: String { localized("settings.general.codex_announcement_enable") }
+        static var claudeAnnouncementHint: String { localized("settings.general.claude_announcement_hint") }
         static var codexAnnouncementHint: String { localized("settings.general.codex_announcement_hint") }
+    }
+
+    enum ClaudeAnnouncement {
+        static var title: String { localized("claude_announcement.title") }
+        static var tooltipFooter: String { localized("claude_announcement.tooltip_footer") }
+        static func timing(_ deadline: String, _ remaining: String) -> String {
+            String(format: localized("claude_announcement.timing"), deadline, remaining)
+        }
     }
 
     // MARK: - Codex Reset Announcement (Beta)
