@@ -480,3 +480,10 @@
 "settings.general.codex_announcement_section" = "Codex リセット予告（Beta）";
 "settings.general.codex_announcement_enable" = "リセット予告バッジを表示";
 "settings.general.codex_announcement_hint" = "OpenAI の Tibo Sottiaux が未確定のグローバルリセットを公に予告した場合のみ、Codex のリング横に小さなバッジが表示されます。ほとんどの場合は何も表示されません。データはサードパーティのコミュニティプロジェクト codex-reset.com から取得しています（Beta：データソースは変更・停止される可能性があります）。オフにすると、このサイトへのリクエストは一切送信されなくなります。";
+
+"claude_announcement.title" = "リセット可";
+"claude_announcement.timing" = "Anthropic が%@まで利用上限のリセットを提供しています（%@）。Claude の「設定 > 使用量」でご確認ください。";
+"claude_announcement.tooltip_footer" = "出典：claude-reset.com";
+"settings.general.claude_announcement_section" = "Claude の利用上限のリセット";
+"settings.general.claude_announcement_enable" = "リセット可能な期間にバッジを表示";
+"settings.general.claude_announcement_hint" = "データの提供元は独立プロジェクトの claude-reset.com です。オフにすると、このサイトへの通信が停止します。";

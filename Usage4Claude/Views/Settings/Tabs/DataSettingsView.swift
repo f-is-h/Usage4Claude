@@ -57,6 +57,25 @@ struct DataSettingsView: View {
                 // 通知设置卡片
                 NotificationSection()
 
+                if settings.hasValidCredentials {
+                    SettingCard(
+                        icon: "bell.and.waves.left.and.right",
+                        iconColor: .orange,
+                        title: L.SettingsGeneral.claudeAnnouncementSection,
+                        hint: L.SettingsGeneral.claudeAnnouncementHint
+                    ) {
+                        HStack {
+                            Toggle("", isOn: $settings.showClaudeResetAnnouncement)
+                                .toggleStyle(.switch)
+                                .controlSize(.mini)
+                                .focusable(false)
+                                .labelsHidden()
+                            Text(L.SettingsGeneral.claudeAnnouncementEnable)
+                            Spacer()
+                        }
+                    }
+                }
+
                 // Codex 重置预告卡片（Beta）：状态驱动，只登录 Claude 时完全不出现这个词
                 if settings.hasValidCodexCredentials {
                     SettingCard(

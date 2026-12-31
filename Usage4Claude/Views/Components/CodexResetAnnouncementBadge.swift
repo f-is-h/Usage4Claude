@@ -2,6 +2,9 @@
 //  CodexResetAnnouncementBadge.swift
 //  Usage4Claude
 //
+//  Also holds the Claude badge (a limit reset Anthropic is offering, from
+//  claude-reset.com), which shares the view below.
+//
 //  Corner-badge pill anchored to the Codex ring's own top-right corner
 //  (positioned by the caller via .overlay(alignment: .topTrailing)), only
 //  while a real official reset announcement (Beta, from codex-reset.com) is
@@ -13,6 +16,32 @@
 
 import SwiftUI
 
+struct ClaudeResetAnnouncementBadge: View {
+    let announcement: ClaudeResetAnnouncement
+
+    var body: some View {
+        // Remove the badge and its popover at expiry, even between minute ticks.
+        TimelineView(.explicit([Date.now, announcement.deadline].sorted())) { _ in
+            if announcement.isActive(at: Date()) {
+                ResetAnnouncementBadge(
+                    title: L.ClaudeAnnouncement.title,
+                    footer: L.ClaudeAnnouncement.tooltipFooter,
+                    accentColor: .orange,
+                    referenceSiteURL: URL(string: "https://claude-reset.com/?ref=gh-usage4claude")!,
+                    quote: announcement.summary.isEmpty ? nil : "“\(announcement.summary)”",
+                    timingLine: { _ in
+                        let deadline = announcement.deadline
+                        let date = deadline.formatted(.dateTime.month().day().hour().minute()
+                            .locale(UserSettings.shared.language.locale))
+                        let remaining = UsageData.LimitData(percentage: 0, resetsAt: deadline).formattedCompactRemaining
+                        return L.ClaudeAnnouncement.timing(date, remaining)
+                    }
+                )
+            }
+        }
+    }
+}
+
 struct CodexResetAnnouncementBadge: View {
     let announcement: CodexResetAnnouncement
 
@@ -21,8 +50,29 @@ struct CodexResetAnnouncementBadge: View {
     /// 那个函数按用量百分比三段变色，语义不适用于这里（这不是一个用量值）。
     private let accentColor = Color(red: 45 / 255.0, green: 212 / 255.0, blue: 191 / 255.0)
 
-    /// 参照的预测网站首页——弹出说明末行的链接指向这里，而不是某一条个人 X 帖子
-    private static let referenceSiteURL = URL(string: "https://codex-reset.com/")!
+    var body: some View {
+        TimelineView(.periodic(from: .now, by: 60)) { context in
+            if announcement.isActive(at: context.date) {
+                ResetAnnouncementBadge(
+                    title: L.CodexAnnouncement.title,
+                    footer: L.CodexAnnouncement.tooltipFooter,
+                    accentColor: accentColor,
+                    referenceSiteURL: URL(string: "https://codex-reset.com/")!,
+                    quote: quote,
+                    timingLine: timingLine
+                )
+            }
+        }
+    }
+}
+
+private struct ResetAnnouncementBadge: View {
+    let title: String
+    let footer: String
+    let accentColor: Color
+    let referenceSiteURL: URL
+    let quote: String?
+    let timingLine: (Date) -> String
 
     /// 点击角标弹出说明
     @State private var showsDetail = false
@@ -31,26 +81,21 @@ struct CodexResetAnnouncementBadge: View {
     private static let detailMaxWidth: CGFloat = 320
 
     var body: some View {
-        TimelineView(.periodic(from: .now, by: 60)) { context in
-            // 跨过过期点后自然消失，不依赖下一次抓取周期
-            if announcement.isActive(at: context.date) {
-                content
-            }
-        }
         // 与标题旁小叹号一致：点击弹出系统 popover。此前用 tooltip（.help），
         // 实测它在主弹窗里不出现，倒计时等说明实际上看不到
-        .onTapGesture { showsDetail.toggle() }
-        .popover(isPresented: $showsDetail, arrowEdge: .bottom) {
-            detail
-        }
-        .onChange(of: showsDetail) { isShowing in
-            // 说明小弹窗收起：交给 MenuBarUI 判断是否点在了主界面之外
-            if !isShowing {
-                NotificationCenter.default.post(name: .detailPopoverDismissed, object: nil)
+        content
+            .onTapGesture { showsDetail.toggle() }
+            .popover(isPresented: $showsDetail, arrowEdge: .bottom) {
+                detail
             }
-        }
-        // 主界面关闭时一并复位，否则下次打开主界面会自动再弹出来
-        .onDisappear { showsDetail = false }
+            .onChange(of: showsDetail) { isShowing in
+                // 说明小弹窗收起：交给 MenuBarUI 判断是否点在了主界面之外
+                if !isShowing {
+                    NotificationCenter.default.post(name: .detailPopoverDismissed, object: nil)
+                }
+            }
+            // 主界面关闭时一并复位，否则下次打开主界面会自动再弹出来
+            .onDisappear { showsDetail = false }
     }
 
     /// 喇叭图标 + "重置预告"。刻意不加实心胶囊背景和描边——那是 macOS 里按钮的视觉语言，
@@ -65,7 +110,7 @@ struct CodexResetAnnouncementBadge: View {
         HStack(spacing: 3) {
             Image(systemName: "megaphone.fill")
                 .font(.system(size: 10, weight: .semibold))
-            Text(L.CodexAnnouncement.title)
+            Text(title)
                 .font(.system(size: 10, weight: .medium))
                 .lineLimit(1)
                 .minimumScaleFactor(0.8)
@@ -78,8 +123,7 @@ struct CodexResetAnnouncementBadge: View {
     /// 倒计时随 TimelineView 每分钟更新，弹出期间也不会停在打开那一刻
     private var detail: some View {
         TimelineView(.periodic(from: .now, by: 60)) { context in
-            let timing = timingLine(at: context.date)
-            let footer = L.CodexAnnouncement.tooltipFooter
+            let timing = timingLine(context.date)
             VStack(alignment: .leading, spacing: 4) {
                 Text(timing)
                 if let quote {
@@ -89,7 +133,7 @@ struct CodexResetAnnouncementBadge: View {
                 // 末行是数据来源（Beta · 数据来源：codex-reset.com），整行做成链接
                 Button(footer) {
                     showsDetail = false
-                    NSWorkspace.shared.open(Self.referenceSiteURL)
+                    NSWorkspace.shared.open(referenceSiteURL)
                 }
                 .buttonStyle(.link)
                 .multilineTextAlignment(.leading)
@@ -106,9 +150,11 @@ struct CodexResetAnnouncementBadge: View {
             .padding(12)
         }
     }
+}
 
+private extension CodexResetAnnouncementBadge {
     /// 预告原文引述。窗口 label 与摘要常常高度重复，只取更完整的摘要；摘要为空时才退回 label
-    private var quote: String? {
+    var quote: String? {
         let text = announcement.summary.isEmpty ? (announcement.window?.label ?? "") : announcement.summary
         return text.isEmpty ? nil : "\u{201C}\(text)\u{201D}"
     }
@@ -118,7 +164,7 @@ struct CodexResetAnnouncementBadge: View {
     /// - 已过声明时间、站点未确认：重置晚到很常见，不显示归零的倒计时
     /// - `.deadline`（"within an hour" 型）表示不会晚于该时刻，措辞用「最迟」
     /// - `.center` / `.range` 是估计值，措辞用「预计」
-    private func timingLine(at now: Date) -> String {
+    func timingLine(at now: Date) -> String {
         guard let window = announcement.window else {
             return L.CodexAnnouncement.tooltipNoTime
         }
@@ -138,7 +184,7 @@ struct CodexResetAnnouncementBadge: View {
     /// 复用 UsageData.LimitData 已有的极简时长格式化。注意它的输出自带
     /// 「还剩 / left / 残り」等语义，所以上面的模板必须是「标签：时长」形式，
     /// 不能写成「预计 %@ 后重置」——那样会拼出「预计 还剩 2小时 后重置」的病句。
-    private func countdownDuration(to target: Date) -> String {
+    func countdownDuration(to target: Date) -> String {
         UsageData.LimitData(percentage: 0, resetsAt: target).formattedCompactRemaining
     }
 }

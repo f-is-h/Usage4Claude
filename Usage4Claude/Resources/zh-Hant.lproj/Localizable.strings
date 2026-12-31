@@ -480,3 +480,10 @@
 "settings.general.codex_announcement_section" = "Codex 重置預告（Beta）";
 "settings.general.codex_announcement_enable" = "顯示重置預告徽章";
 "settings.general.codex_announcement_hint" = "僅當 OpenAI 的 Tibo Sottiaux 公開預告了一個尚未到達的全域重置時，才會在 Codex 圓環旁顯示一個小徽章——大部分時間不會有任何顯示。資料來自第三方社群專案 codex-reset.com（Beta：資料來源可能變更或失效）。關閉後將不再向該網站發出任何請求。";
+
+"claude_announcement.title" = "可重設";
+"claude_announcement.timing" = "Anthropic 提供一次額度重設機會，截止時間為%@（%@）。請到 Claude 的「設定 > 用量」查看。";
+"claude_announcement.tooltip_footer" = "來源：claude-reset.com";
+"settings.general.claude_announcement_section" = "Claude 額度重設";
+"settings.general.claude_announcement_enable" = "顯示可重設徽章";
+"settings.general.claude_announcement_hint" = "資料來自獨立專案 claude-reset.com。關閉後將不再向該網站傳送請求。";

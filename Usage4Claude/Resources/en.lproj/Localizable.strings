@@ -480,3 +480,10 @@
 "settings.general.codex_announcement_section" = "Codex Reset Announcement (Beta)";
 "settings.general.codex_announcement_enable" = "Show reset announcement badge";
 "settings.general.codex_announcement_hint" = "Shows a small badge next to the Codex ring only when OpenAI's Tibo Sottiaux has publicly announced a still-pending global reset — most of the time there's nothing to show. Data comes from codex-reset.com, an independent community project (Beta: the source may change or go offline). Turning this off stops all requests to that site.";
+
+"claude_announcement.title" = "Reset available";
+"claude_announcement.timing" = "Anthropic is offering a limit reset until %@ (%@). Check Settings > Usage in Claude.";
+"claude_announcement.tooltip_footer" = "Source: claude-reset.com";
+"settings.general.claude_announcement_section" = "Claude Limit Reset";
+"settings.general.claude_announcement_enable" = "Show reset availability";
+"settings.general.claude_announcement_hint" = "Data comes from claude-reset.com, an independent project. Turning this off stops requests to that site.";

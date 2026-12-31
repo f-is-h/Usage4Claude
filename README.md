@@ -111,6 +111,10 @@ Claude supports multiple accounts and multiple organizations under one account; 
 
 Sign-in runs in the system browser, so Google, Microsoft, enterprise SSO and passkeys all work. Claude also accepts a manually entered Session Key.
 
+### Claude Limit Reset
+
+When Anthropic offers a limit reset, click **Reset available** beside Claude for the local deadline and countdown. Check Settings > Usage in Claude for eligibility. The independent tracker [claude-reset.com](https://claude-reset.com/?ref=gh-usage4claude) reports public offers. Disable requests in Settings > Data.
+
 ### Codex Reset Announcement (Beta)
 
 When OpenAI announces an upcoming global quota reset, a badge appears next to the Codex column title; otherwise nothing is shown. The data comes from the third-party community project [codex-reset.com](https://codex-reset.com), not an official API, and can be turned off in Settings.
@@ -180,7 +184,7 @@ When a new version is available, the menu bar icon shows a badge and Check for U
 | Tab | Contents |
 |---|---|
 | **Display** | Menu bar appearance, limit types, graph style, appearance, time format |
-| **Data** | Refresh mode, notification thresholds, Codex reset announcement |
+| **Data** | Refresh mode, notification thresholds, Claude and Codex reset badges |
 | **Accounts** | Claude and Codex accounts, browser login, manual Session Key, connection diagnostics |
 | **General** | Interface language, launch at login, restore defaults |
 | **About** | Version information and links |
@@ -190,7 +194,7 @@ When a new version is available, the menu bar icon shows a badge and Check for U
 ## 🔒 Privacy & Security
 
 - No server; data stays on the Mac, with no analytics or telemetry
-- Network requests fall into three groups only: the Claude and Codex sign-in and usage endpoints, Sparkle checking GitHub for updates, and codex-reset.com when the Codex reset announcement is on
+- Network requests fall into three groups only: the Claude and Codex sign-in and usage endpoints, Sparkle checking GitHub for updates, and claude-reset.com and codex-reset.com when their respective reset badges are enabled
 - Session Keys and tokens are stored in the Keychain, never in plain text; API responses are not written to the disk cache
 - App Sandbox is enabled. Beyond network access, it only opens the local port used by the sign-in callback and the system services Sparkle needs to install updates
 - Diagnostic reports are redacted before export, with tokens and other sensitive fields replaced

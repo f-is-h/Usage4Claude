@@ -74,7 +74,8 @@ class MenuBarManager: ObservableObject {
     @Published var codexErrorRequiresAuthAction = false
     /// Codex 三级刷新均失败，需要用户手动重新登录
     @Published var codexNeedsRelogin = false
-    /// Codex 官方重置预告（Beta，从 dataManager 同步）
+    /// 第三方重置公告（从 dataManager 同步）
+    @Published var claudeResetAnnouncement: ClaudeResetAnnouncement?
     @Published var codexResetAnnouncement: CodexResetAnnouncement?
     /// 是否有可用更新（由 Sparkle 的 SPUUpdaterDelegate 回调驱动）
     @Published var hasAvailableUpdate = false
@@ -137,6 +138,8 @@ class MenuBarManager: ObservableObject {
         dataManager.$codexNeedsRelogin
             .assign(to: &$codexNeedsRelogin)
 
+        dataManager.$claudeResetAnnouncement
+            .assign(to: &$claudeResetAnnouncement)
         dataManager.$codexResetAnnouncement
             .assign(to: &$codexResetAnnouncement)
     }
@@ -405,6 +408,10 @@ class MenuBarManager: ObservableObject {
             ),
             codexNeedsRelogin: Binding(
                 get: { self.codexNeedsRelogin },
+                set: { _ in }
+            ),
+            claudeResetAnnouncement: Binding(
+                get: { self.claudeResetAnnouncement },
                 set: { _ in }
             ),
             codexResetAnnouncement: Binding(

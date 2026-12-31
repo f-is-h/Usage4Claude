@@ -40,6 +40,7 @@ let package = Package(
                 "Helpers/NotificationDecisionEngine.swift",
                 "Models/CodexUsageData.swift",
                 "Models/CodexResetAnnouncement.swift",
+                "Models/ClaudeResetAnnouncement.swift",
                 "Helpers/CodexAnnouncementFetchPolicy.swift",
                 "Helpers/UsageFetchBackoffPolicy.swift",
                 "Models/Account.swift",
